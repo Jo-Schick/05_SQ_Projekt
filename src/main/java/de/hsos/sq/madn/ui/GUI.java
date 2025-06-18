@@ -2,19 +2,21 @@ package de.hsos.sq.madn.ui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class GUI {
 
-    private static final Dimension FENSTER_MIN_DIM = new Dimension(800, 600);
+    //private static final Dimension FENSTER_MIN_DIM = new Dimension(600, 650);
     private static GUI singleTon = null;
+    private final JTextField[] spielerNamenFelder = new JTextField[4];
+    private final String[] farben = {"Grün", "Rot", "Blau", "Gelb"};
     private JFrame fenster;
-    private final JTextArea spielNachrichten;
-    private final JPanel spielfeldContainer;
+    private JTextArea spielNachrichten;
+    private JPanel spielfeldContainer;
     private GuiSpielfeld spielfeld;
-    private final JTextField namensFeld;
-    private final JTextField spielerNamensFeld;
 
     private GUI() {
         try {
@@ -24,9 +26,52 @@ public class GUI {
         }
 
         fenster = new JFrame("Mensch ärgere dich nicht - Lokales Spiel");
-        fenster.setMinimumSize(FENSTER_MIN_DIM);
+        //fenster.setMinimumSize(FENSTER_MIN_DIM);
         fenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        zeigeStartDialog();
+    }
+
+    public static GUI getGui() {
+        if (singleTon == null) {
+            singleTon = new GUI();
+        }
+        return singleTon;
+    }
+
+    private void zeigeStartDialog() {
+        JPanel eingabePanel = new JPanel(new GridLayout(5, 2, 5, 5));
+        eingabePanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        for (int i = 0; i < 4; i++) {
+            eingabePanel.add(new JLabel((i + 1) + ". Spieler: (" + farben[i] + ")"));
+            spielerNamenFelder[i] = new JTextField();
+            eingabePanel.add(spielerNamenFelder[i]);
+        }
+
+        JButton startenButton = new JButton("Spiel Starten");
+        startenButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                fenster.getContentPane().removeAll();
+                initSpielGUI();
+                fenster.revalidate();
+                fenster.repaint();
+            }
+        });
+
+        JPanel container = new JPanel(new BorderLayout());
+        container.add(eingabePanel, BorderLayout.CENTER);
+        container.add(startenButton, BorderLayout.SOUTH);
+
+        fenster.setLayout(new BorderLayout());
+        fenster.add(container, BorderLayout.CENTER);
+        fenster.pack();
+        fenster.setLocationRelativeTo(null);
+        fenster.setVisible(true);
+    }
+
+    private void initSpielGUI() {
         JSplitPane unterteiler = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         unterteiler.setResizeWeight(1d);
         unterteiler.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
@@ -41,29 +86,16 @@ public class GUI {
         JPanel rechteSeite = new JPanel(new BorderLayout());
         rechteSeite.setPreferredSize(new Dimension(200, 1));
 
-        namensFeld = new JTextField("Spiel", 20);
-        spielerNamensFeld = new JTextField("Spieler", 20);
-        spielerNamensFeld.setFont(spielerNamensFeld.getFont().deriveFont(9f));
-
         spielNachrichten = new JTextArea();
         spielNachrichten.setEditable(false);
         JScrollPane nachrichtenContainer = new JScrollPane(spielNachrichten);
 
-        rechteSeite.add(namensFeld, BorderLayout.NORTH);
         rechteSeite.add(nachrichtenContainer, BorderLayout.CENTER);
 
         unterteiler.setRightComponent(rechteSeite);
 
-        fenster.add(unterteiler);
+        fenster.getContentPane().add(unterteiler);
         fenster.pack();
-        fenster.setVisible(true);
-    }
-
-    public static GUI getGui() {
-        if (singleTon == null) {
-            singleTon = new GUI();
-        }
-        return singleTon;
     }
 
     public void appendToTextPane(String s) {
@@ -89,7 +121,7 @@ public class GUI {
 
         public GuiSpielfeld() {
             setBackground(Color.WHITE);
-            feld = new byte[][] {
+            feld = new byte[][]{
                     {2, 2, 0, 0, 1, 1, 3, 0, 0, 3, 3},
                     {2, 2, 0, 0, 1, 3, 1, 0, 0, 3, 3},
                     {0, 0, 0, 0, 1, 3, 1, 0, 0, 0, 0},
