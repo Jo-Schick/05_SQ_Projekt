@@ -37,4 +37,5 @@ public class Spielfeld {
     public boolean ueberschreitetZiel(Spielfigur figur, int neuePosition) {
         return neuePosition >= 40; // je nach Spielfeldgröße anpassen
     }
+
 }
