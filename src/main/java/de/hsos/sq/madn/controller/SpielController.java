@@ -85,5 +85,4 @@ public class SpielController {
         }
         scanner.close();
     }
-
 }
