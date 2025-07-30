@@ -13,19 +13,21 @@ public class Spiel {
         this.aktuellerSpielerIndex = 0;
     }
 
-    public Spieler getAktuellerSpieler() {
-        return spielerListe.get(aktuellerSpielerIndex);
-    }
 
     public void naechsterSpieler() {
         aktuellerSpielerIndex = (aktuellerSpielerIndex + 1) % spielerListe.size();
     }
-
-    public Spielfeld getSpielfeld() {
-        return spielfeld;
+    public Spieler getAktuellerSpieler() {
+        return spielerListe.get(aktuellerSpielerIndex);
     }
 
+    public void setSpielerListe(List<Spieler> spielerListe) { this.spielerListe = spielerListe; }
     public List<Spieler> getSpielerListe() {
         return spielerListe;
+    }
+
+    public void setSpielfeld(Spielfeld spielfeld) { this.spielfeld = spielfeld; }
+    public Spielfeld getSpielfeld() {
+        return spielfeld;
     }
 }

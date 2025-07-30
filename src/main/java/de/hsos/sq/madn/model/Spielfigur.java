@@ -1,43 +1,47 @@
 package de.hsos.sq.madn.model;
 
+import de.hsos.sq.madn.model.feld.Feld;
+
 public class Spielfigur {
+    private int nummer;
+    private Spieler besitzer;
     private String farbe;
-    private int position;
     private boolean imHaus;
     private boolean imZiel;
+    private Feld aktuellesFeld;
+    private int positionIndex = -1; // -1 = Haus
 
-    public Spielfigur(String farbe) {
-        this.farbe = farbe;
+    public Spielfigur(int nummer, Spieler besitzer, String farbe) {
+        this.nummer = nummer;
+        this.besitzer = besitzer;
+        this.farbe = farbe.toLowerCase();
         this.imHaus = true;
         this.imZiel = false;
-        this.position = -1;
     }
 
-    public String getFarbe() {
-        return farbe;
+    public int getNummer() { return nummer; }
+    public Spieler getBesitzer() { return besitzer; }
+    public String getFarbe() { return farbe; }
+    public boolean istImHaus() { return imHaus; }
+    public boolean istImZiel() { return imZiel; }
+    public Feld getAktuellesFeld() { return aktuellesFeld; }
+    public int getPositionIndex() {
+        return this.positionIndex;
+    }
+    public void setNummer(int nummer) { this.nummer = nummer; }
+    public void setBesitzer(Spieler besitzer) { this.besitzer = besitzer; }
+    public void setFarbe(String farbe) { this.farbe = farbe.toLowerCase(); }
+    public void setImHaus(boolean imHaus) { this.imHaus = imHaus; }
+    public void setImZiel(boolean imZiel) { this.imZiel = imZiel; }
+    public void setAktuellesFeld(Feld aktuellesFeld) { this.aktuellesFeld = aktuellesFeld; }
+    public void setPositionIndex(int index) {
+        this.positionIndex = index;
+        this.imHaus = (index == -1);
+        this.imZiel = (index >= 100); // 100+ ist Zielbereich
     }
 
-    public boolean istImHaus() {
-        return imHaus;
-    }
-
-    public boolean istImZiel() {
-        return imZiel;
-    }
-
-    public void setImHaus(boolean imHaus) {
-        this.imHaus = imHaus;
-    }
-
-    public void setImZiel(boolean imZiel) {
-        this.imZiel = imZiel;
-    }
-
-    public int getPosition() {
-        return position;
-    }
-
-    public void setPosition(int position) {
-        this.position = position;
+    @Override
+    public String toString() {
+        return farbe.charAt(0) + "" + nummer;
     }
 }

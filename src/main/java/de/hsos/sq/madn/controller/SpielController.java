@@ -5,7 +5,6 @@ import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfigur;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Scanner;
 
 public class SpielController {
@@ -30,12 +29,14 @@ public class SpielController {
             boolean zugGemacht = false;
             int wurf = 0;
 
+            // Prüfen, ob alle Figuren im Haus sind -> bis zu 3 Würfe erlaubt
             boolean alleImHaus = aktuellerSpieler.getFiguren().stream().allMatch(Spielfigur::istImHaus);
             if (alleImHaus) {
                 versuche = 3;
                 System.out.println("🎲 Alle Figuren im Haus. Du darfst bis zu 3-mal würfeln.");
             }
 
+            // Würfeln und prüfen, ob ein Zug möglich ist
             for (int i = 0; i < versuche; i++) {
                 wurf = zugController.wuerfeln();
                 System.out.println("🎲 Wurf " + (i + 1) + ": " + wurf);
@@ -52,12 +53,10 @@ public class SpielController {
                 System.out.println("Verfügbare Figuren:");
                 for (int i = 0; i < figuren.size(); i++) {
                     Spielfigur f = figuren.get(i);
-                    System.out.println(i + ": Figur [" + (f.istImHaus() ? "Im Haus" : "Position " + f.getPosition()) + "]");
+                    System.out.println(i + ": Figur [" + positionAlsString(f) + "]");
                 }
 
-                System.out.print("Welche Figur soll gezogen werden? Gib die Nummer ein: ");
-                int index = scanner.nextInt();
-                scanner.nextLine();
+                int index = wahlDerFigur(scanner, figuren.size());
 
                 Spielfigur gewaehlteFigur = figuren.get(index);
 
@@ -72,10 +71,12 @@ public class SpielController {
                 System.out.println("⛔ Kein gültiger Zug möglich.");
             }
 
+            // Prüfen ob Spieler gewonnen hat
             if (zugController.hatSpielerGewonnen(aktuellerSpieler)) {
                 System.out.println("🏆 Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN! 🎉");
                 spielLaeuft = false;
             } else {
+                // Wenn Wurf nicht 6 oder kein Zug gemacht wurde, Spieler wechseln
                 if (wurf != 6 || !zugGemacht) {
                     spiel.naechsterSpieler();
                 } else {
@@ -84,5 +85,31 @@ public class SpielController {
             }
         }
         scanner.close();
+    }
+
+    private int wahlDerFigur(Scanner scanner, int maxIndex) {
+        int index = -1;
+        while (true) {
+            System.out.print("Welche Figur soll gezogen werden? Gib die Nummer ein: ");
+            if (scanner.hasNextInt()) {
+                index = scanner.nextInt();
+                scanner.nextLine();
+                if (index >= 0 && index < maxIndex) {
+                    break;
+                } else {
+                    System.out.println("Ungültige Nummer. Bitte versuche es nochmal.");
+                }
+            } else {
+                System.out.println("Bitte eine gültige Zahl eingeben.");
+                scanner.nextLine(); // Eingabe verwerfen
+            }
+        }
+        return index;
+    }
+
+    private String positionAlsString(Spielfigur f) {
+        if (f.istImHaus()) return "Im Haus";
+        if (f.istImZiel()) return "Im Ziel";
+        return "Position " + f.getPositionIndex();
     }
 }
