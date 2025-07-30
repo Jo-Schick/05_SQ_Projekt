@@ -138,4 +138,47 @@ public class Spielfeld {
         }
         return null;
     }
+
+    public void zeigeSpielfeldAn() {
+        for (int y = 0; y < felder[0].length; y++) {
+            StringBuilder zeile = new StringBuilder();
+            for (int x = 0; x < felder.length; x++) {
+                Feld feld = felder[x][y];  // Nutze das bereits initialisierte Feld!
+                if (feld == null) {
+                    zeile.append("[  ] "); // z.B. leeres Feld
+                } else {
+                    zeile.append(zeichneFeld(feld));
+                }
+                System.out.println(zeile.toString() + FarbCodes.RESET);
+            }
+        }
+    }
+
+    private String zeichneFeld(Feld feld) {
+        String text;
+        String farbCode = FarbCodes.WEISS;
+
+        if (feld.getFigur() != null) {
+            Spielfigur figur = feld.getFigur();
+            String farbe = figur.getBesitzer().getFarbe();
+            farbCode = FarbCodes.getColorForFarbe(farbe);
+            int nummer = figur.getNummer(); // Oder wie du Figuren nummerierst
+            text = String.format("F%d", nummer);
+        } else if (feld instanceof HausFeld) {
+            HausFeld hf = (HausFeld) feld;
+            farbCode = FarbCodes.getColorForFarbe(hf.getFarbe());
+            text = "H ";
+        } else if (feld instanceof ZielFeld) {
+            ZielFeld zf = (ZielFeld) feld;
+            farbCode = FarbCodes.getColorForFarbe(zf.getFarbe());
+            text = "Z ";
+        } else {
+            text = "[ ] ";
+        }
+
+        // Feste Breite 3 Zeichen
+        return farbCode + String.format("%-3s", text) + FarbCodes.RESET;
+    }
+
+
 }

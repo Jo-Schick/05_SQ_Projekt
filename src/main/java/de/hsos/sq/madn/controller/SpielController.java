@@ -25,29 +25,28 @@ public class SpielController {
             System.out.println("\n---------------------------------------------------");
             System.out.println("🔴 Spieler: " + aktuellerSpieler.getFarbe() + " ist am Zug.");
 
-            int versuche = 1;
-            boolean zugGemacht = false;
+            int versuche = aktuellerSpieler.getFiguren().stream().allMatch(Spielfigur::istImHaus) ? 3 : 1;
             int wurf = 0;
+            boolean zugGemacht = false;
 
-            // Prüfen, ob alle Figuren im Haus sind -> bis zu 3 Würfe erlaubt
-            boolean alleImHaus = aktuellerSpieler.getFiguren().stream().allMatch(Spielfigur::istImHaus);
-            if (alleImHaus) {
-                versuche = 3;
-                System.out.println("🎲 Alle Figuren im Haus. Du darfst bis zu 3-mal würfeln.");
-            }
-
-            // Würfeln und prüfen, ob ein Zug möglich ist
             for (int i = 0; i < versuche; i++) {
                 wurf = zugController.wuerfeln();
                 System.out.println("🎲 Wurf " + (i + 1) + ": " + wurf);
-
+                spiel.getSpielfeld().zeigeSpielfeldAn();
                 if (zugController.regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
                     zugGemacht = true;
                     break;
                 }
             }
 
-            if (zugGemacht) {
+            if (!zugGemacht) {
+                System.out.println("⛔ Kein gültiger Zug möglich.");
+                spiel.naechsterSpieler();
+                continue;
+            }
+
+            boolean weitereAktionMoeglich = true;
+            while (weitereAktionMoeglich) {
                 List<Spielfigur> figuren = aktuellerSpieler.getFiguren();
 
                 System.out.println("Verfügbare Figuren:");
@@ -57,35 +56,52 @@ public class SpielController {
                 }
 
                 int index = wahlDerFigur(scanner, figuren.size());
-
                 Spielfigur gewaehlteFigur = figuren.get(index);
 
+                boolean zugErfolgreich;
                 if (gewaehlteFigur.istImHaus()) {
-                    zugGemacht = zugController.setzeFigurAusHaus(aktuellerSpieler, gewaehlteFigur, wurf);
-                    System.out.println(zugGemacht ? "🚶 Figur aus dem Haus gesetzt." : "❌ Das war nicht erlaubt.");
+                    zugErfolgreich = zugController.setzeFigurAusHaus(aktuellerSpieler, gewaehlteFigur, wurf);
+                    System.out.println(zugErfolgreich ? "🚶 Figur aus dem Haus gesetzt." : "❌ Das war nicht erlaubt.");
                 } else {
-                    zugGemacht = zugController.zieheFigur(aktuellerSpieler, gewaehlteFigur, wurf);
-                    System.out.println(zugGemacht ? "➡️ Figur bewegt." : "❌ Zug war nicht möglich.");
+                    zugErfolgreich = zugController.zieheFigur(aktuellerSpieler, gewaehlteFigur, wurf);
+                    System.out.println(zugErfolgreich ? "➡️ Figur bewegt auf: " + positionAlsString(gewaehlteFigur) : "❌ Zug war nicht möglich.");
                 }
-            } else {
-                System.out.println("⛔ Kein gültiger Zug möglich.");
-            }
 
-            // Prüfen ob Spieler gewonnen hat
-            if (zugController.hatSpielerGewonnen(aktuellerSpieler)) {
-                System.out.println("🏆 Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN! 🎉");
-                spielLaeuft = false;
-            } else {
-                // Wenn Wurf nicht 6 oder kein Zug gemacht wurde, Spieler wechseln
-                if (wurf != 6 || !zugGemacht) {
-                    spiel.naechsterSpieler();
+                if (zugErfolgreich) {
+                    // ✅ Wurf wurde erfolgreich verwendet → Schleife abbrechen
+                    if (zugController.hatSpielerGewonnen(aktuellerSpieler)) {
+                        System.out.println("🏆 Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN! 🎉");
+                        spielLaeuft = false;
+                        break;
+                    }
+
+                    if (wurf == 6) {
+                        wurf = zugController.wuerfeln();
+                        System.out.println("🎲 Bonuswurf nach 6: " + wurf);
+
+                        if (!zugController.regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
+                            System.out.println("⛔ Kein gültiger Zug mit Bonuswurf möglich.");
+                            spiel.naechsterSpieler();
+                            break;
+                        }
+                        // ⚠️ Neuer Wurf → neue Auswahl erlaubt
+                        continue;
+                    } else {
+                        // ❌ keine 6 → nächster Spieler
+                        spiel.naechsterSpieler();
+                        break;
+                    }
+
                 } else {
-                    System.out.println("🎉 Du darfst noch einmal würfeln!");
+                    // ❌ Ungültiger Versuch → Spieler darf erneut Figur wählen mit gleichem Wurf
+                    continue;
                 }
+
             }
         }
         scanner.close();
     }
+
 
     private int wahlDerFigur(Scanner scanner, int maxIndex) {
         int index = -1;

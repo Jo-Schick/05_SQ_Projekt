@@ -14,6 +14,6 @@ public class ZielFeld extends Feld {
 
     @Override
     public String toString() {
-        return figur == null ? "Z-" + farbe.charAt(0) : figur.toString();
+        return String.format("%-4s",figur == null ? "[Z-" + farbe.charAt(0)+"]" : figur.getFarbe()+"]");
     }
 }

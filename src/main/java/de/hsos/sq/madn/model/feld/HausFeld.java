@@ -14,6 +14,6 @@ public class HausFeld extends Feld {
 
     @Override
     public String toString() {
-        return figur == null ? "H-" + farbe.charAt(0) : figur.toString();
+        return figur == null ? String.format("%-4s", farbe.charAt(0)) : String.format("%-4s", figur.getBesitzer().getName());
     }
 }
