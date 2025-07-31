@@ -50,6 +50,7 @@ public class ZugController {
             }
         }
 
+        spiel.getSpielfeld().setzeFigurAufFeld(figur, neuePosition);
         figur.setPositionIndex(neuePosition);
 
         // Prüfen ob Ziel erreicht

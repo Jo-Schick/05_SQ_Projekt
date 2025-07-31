@@ -32,7 +32,6 @@ public class SpielController {
             for (int i = 0; i < versuche; i++) {
                 wurf = zugController.wuerfeln();
                 System.out.println("🎲 Wurf " + (i + 1) + ": " + wurf);
-                spiel.getSpielfeld().zeigeSpielfeldAn();
                 if (zugController.regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
                     zugGemacht = true;
                     break;
@@ -48,6 +47,7 @@ public class SpielController {
             boolean weitereAktionMoeglich = true;
             while (weitereAktionMoeglich) {
                 List<Spielfigur> figuren = aktuellerSpieler.getFiguren();
+                spiel.getSpielfeld().zeigeSpielfeldAn();
 
                 System.out.println("Verfügbare Figuren:");
                 for (int i = 0; i < figuren.size(); i++) {
