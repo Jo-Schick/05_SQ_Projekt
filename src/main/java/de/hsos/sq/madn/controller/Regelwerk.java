@@ -1,8 +1,7 @@
 package de.hsos.sq.madn.controller;
 
-import de.hsos.sq.madn.model.Spieler;
-import de.hsos.sq.madn.model.Spielfeld;
-import de.hsos.sq.madn.model.Spielfigur;
+import de.hsos.sq.madn.model.*;
+import de.hsos.sq.madn.model.feld.Feld;
 
 import java.util.List;
 
@@ -11,62 +10,58 @@ public class Regelwerk {
     public boolean darfFigurSetzen(Spieler spieler, Spielfigur figur, int wurf) {
         if (!figur.istImHaus() || wurf != 6) return false;
 
-        int startIndex = spieler.getStartIndex(); // z. B. 0 für rot, 10 für blau usw.
-        Spielfigur aufStart = spieler.getSpielfeld().getFigurAufFeld(startIndex);
+        Feld startFeld = spieler.getSpielfeld().getStartfeldFuerSpieler(spieler.getId());
+        Spielfigur aufStart = startFeld.getFigur();
 
         // Darf gesetzt werden, wenn Feld leer oder Gegnerfigur da steht
         return aufStart == null || !aufStart.getFarbe().equals(spieler.getFarbe());
     }
 
-
-
     public boolean darfZiehen(Spieler spieler, Spielfigur figur, int wurf, Spielfeld spielfeld) {
-        if (figur.istImHaus() || figur.istImZiel()) return false;
+        if (figur.istImHaus()) return false;
 
-        int aktuellePosition = figur.getPositionIndex(); // Index auf dem Laufweg (0–39 oder Zielbereich)
-        int neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
+        Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
+        if (neuePosition == null) return false;
 
-        // Falls neuePosition im Zielbereich
+        // Zielbereich?
         if (spielfeld.istZielbereich(figur, neuePosition)) {
-            // Check: Ist Ziel überschritten?
+            // Ziel überschritten?
             if (spielfeld.ueberschreitetZiel(figur, wurf)) return false;
 
-            // Ziel-Feld darf nur betreten werden, wenn es frei ist
-            return spielfeld.getZielFeld(figur.getBesitzer(), neuePosition) == null;
+            // Nur ziehen, wenn Ziel-Feld frei
+            return neuePosition.getFigur() == null;
         }
 
-        // Standardfall: Normales Feld
-        return !blockiertDurchEigeneFigur(spieler, neuePosition, spielfeld);
+        // Standardfeld: prüfen, ob es blockiert ist
+        return !blockiertDurchEigeneFigur(spieler, neuePosition);
     }
 
+    public boolean darfSchlagen(Spielfigur ziehendeFigur, Feld zielFeld) {
+        // Zielbereich darf nicht geschlagen werden
+        if (zielFeld instanceof de.hsos.sq.madn.model.feld.ZielFeld) return false;
 
-    public boolean darfSchlagen(Spielfigur ziehendeFigur, int neuePosition, Spielfeld spielfeld) {
-        if (spielfeld.istZielbereich(ziehendeFigur, neuePosition)) return false;
-
-        Spielfigur gegnerFigur = spielfeld.getFigurAufFeld(neuePosition);
+        Spielfigur gegnerFigur = zielFeld.getFigur();
         if (gegnerFigur == null) return false;
 
         return !gegnerFigur.getFarbe().equals(ziehendeFigur.getFarbe());
     }
 
-
-    public boolean blockiertDurchEigeneFigur(Spieler spieler, int position, Spielfeld spielfeld) {
-        Spielfigur figurAufFeld = spielfeld.getFigurAufFeld(position);
+    public boolean blockiertDurchEigeneFigur(Spieler spieler, Feld feld) {
+        Spielfigur figurAufFeld = feld.getFigur();
         return figurAufFeld != null && figurAufFeld.getFarbe().equals(spieler.getFarbe());
     }
 
     public boolean erreichtZiel(Spielfigur figur, int wurf, Spielfeld spielfeld) {
-        return spielfeld.istZielbereich(figur, spielfeld.berechneNeuePosition(figur, wurf))
-                && !spielfeld.ueberschreitetZiel(figur, wurf);
+        Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
+        return neuePosition != null &&
+                spielfeld.istZielbereich(figur, neuePosition) &&
+                !spielfeld.ueberschreitetZiel(figur, wurf);
     }
 
-
-
-    public boolean feldFrei(int[] position, Spieler spieler) {
-        Spielfigur figur = spieler.getSpielfeld().getFigurAufFeld(position[0], position[1]);
+    public boolean feldFrei(Feld feld, Spieler spieler) {
+        Spielfigur figur = feld.getFigur();
         return figur == null || !figur.getFarbe().equals(spieler.getFarbe());
     }
-
 
     public boolean hatSpielerGewonnen(Spieler spieler) {
         List<Spielfigur> figuren = spieler.getFiguren();

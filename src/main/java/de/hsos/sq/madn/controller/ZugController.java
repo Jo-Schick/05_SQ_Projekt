@@ -1,6 +1,10 @@
 package de.hsos.sq.madn.controller;
 
 import de.hsos.sq.madn.model.*;
+import de.hsos.sq.madn.model.feld.Feld;
+import de.hsos.sq.madn.model.feld.ZielFeld;
+
+import java.util.List;
 
 public class ZugController {
     private Spiel spiel;
@@ -18,67 +22,80 @@ public class ZugController {
     }
 
     public boolean setzeFigurAusHaus(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!regelwerk.darfFigurSetzen(spieler, figur, wurf)) {
-            return false;
-        }
+        if (!regelwerk.darfFigurSetzen(spieler, figur, wurf)) return false;
 
-        int startIndex = spieler.getStartIndex(); // z.B. 0 für rot
         Spielfeld spielfeld = spiel.getSpielfeld();
+        Feld startFeld = spielfeld.getLaufweg().get(spieler.getStartIndex());
 
-        Spielfigur gegner = spielfeld.getFigurAufFeld(startIndex);
+        // Gegner schlagen
+        Spielfigur gegner = startFeld.getFigur();
         if (gegner != null && !gegner.getFarbe().equals(spieler.getFarbe())) {
             setzeFigurInsHaus(gegner);
         }
 
-        figur.setPositionIndex(startIndex);
-        figur.setImHaus(false);
-        figur.setImZiel(false); // Falls nötig
+        // Figur setzen
+        if (figur.getAktuellesFeld() != null) {
+            figur.getAktuellesFeld().setFigur(null);
+        }
+
+        startFeld.setFigur(figur);
+        figur.setAktuellesFeld(startFeld);
         return true;
     }
 
     public boolean zieheFigur(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!regelwerk.darfZiehen(spieler, figur, wurf, spiel.getSpielfeld())) {
-            return false;
-        }
+        if (!regelwerk.darfZiehen(spieler, figur, wurf, spiel.getSpielfeld())) return false;
 
-        int neuePosition = spiel.getSpielfeld().berechneNeuePosition(figur, wurf);
+        Feld zielFeld = spiel.getSpielfeld().berechneNeuePosition(figur, wurf);
+        if (zielFeld == null) return false;
 
-        if (regelwerk.darfSchlagen(figur, neuePosition, spiel.getSpielfeld())) {
-            Spielfigur gegner = spiel.getSpielfeld().getFigurAufFeld(neuePosition);
-            if (gegner != null) {
+        // Gegner schlagen (außer im Zielbereich)
+        if (!(zielFeld instanceof ZielFeld)) {
+            Spielfigur gegner = zielFeld.getFigur();
+            if (gegner != null && !gegner.getFarbe().equals(figur.getFarbe())) {
                 setzeFigurInsHaus(gegner);
             }
         }
 
-        spiel.getSpielfeld().setzeFigurAufFeld(figur, neuePosition);
-        figur.setPositionIndex(neuePosition);
-
-        // Prüfen ob Ziel erreicht
-        if (regelwerk.erreichtZiel(figur, wurf, spiel.getSpielfeld())) {
-            figur.setImZiel(true);
+        // Alte Position leeren
+        if (figur.getAktuellesFeld() != null) {
+            figur.getAktuellesFeld().setFigur(null);
         }
+
+        // Neue Position setzen
+        zielFeld.setFigur(figur);
+        figur.setAktuellesFeld(zielFeld);
+        figur.setBewegteFelder(figur.getBewegteFelder() + wurf);
 
         return true;
     }
 
 
     private boolean setzeFigurInsHaus(Spielfigur figur) {
-        if (figur == null || figur.getFarbe() == null) {
-            return false;
-        }
+        if (figur == null || figur.getFarbe() == null) return false;
 
-        Spieler zugehoerigerSpieler = spiel.getSpielerListe().stream()
-                .filter(s -> figur.getFarbe().equals(s.getFarbe()))
+        Spieler besitzer = spiel.getSpielerListe().stream()
+                .filter(s -> s.getFarbe().equals(figur.getFarbe()))
                 .findFirst()
                 .orElse(null);
 
-        if (zugehoerigerSpieler == null) {
-            return false;
+        if (besitzer == null) return false;
+
+        List<Feld> hausFelder = spiel.getSpielfeld().getHausFelder(besitzer.getFarbe());
+        for (Feld feld : hausFelder) {
+            if (feld.getFigur() == null) {
+                // Altes Feld räumen
+                if (figur.getAktuellesFeld() != null) {
+                    figur.getAktuellesFeld().setFigur(null);
+                }
+                feld.setFigur(figur);
+                figur.setAktuellesFeld(feld);
+                figur.setBewegteFelder(0);
+                return true;
+            }
         }
 
-        figur.setPositionIndex(-1);
-        figur.setImHaus(true);
-        return true;
+        return false; // Kein freies Hausfeld
     }
 
     public boolean hatSpielerGewonnen(Spieler spieler) {

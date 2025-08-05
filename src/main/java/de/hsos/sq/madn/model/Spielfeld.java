@@ -24,7 +24,6 @@ public class Spielfeld {
     }
 
     private void initialisiereSpielfeld() {
-        // 🟢 Laufweg-Koordinaten im 11x11-Raster (ausgerichtet an klassischem Spielbrett)
         int[][] laufwegKoordinaten = {
                 {0, 4}, {1, 4}, {2, 4}, {3, 4},
                 {4, 4}, {4, 3}, {4, 2}, {4, 1}, {4, 0},
@@ -40,7 +39,6 @@ public class Spielfeld {
                 {0, 5}
         };
 
-        // 🟡 Laufweg-Felder setzen
         for (int i = 0; i < laufwegKoordinaten.length; i++) {
             int x = laufwegKoordinaten[i][0];
             int y = laufwegKoordinaten[i][1];
@@ -49,11 +47,14 @@ public class Spielfeld {
             felder[x][y] = f;
         }
 
-        // 🔵 Startfelder zuweisen (angepasst auf laufwegKoordinaten)
         startfelder.put(0, laufweg.get(0));  // oben
+        felder[0][4] = startfelder.get(0);
         startfelder.put(1, laufweg.get(10)); // rechts
+        felder[6][0] = startfelder.get(1);
         startfelder.put(2, laufweg.get(20)); // unten
+        felder[10][6] = startfelder.get(2);
         startfelder.put(3, laufweg.get(30)); // links
+        felder[4][10] = startfelder.get(3);
 
         // 🔴 Haus- und Zielfelder initialisieren
         hausFelder.put("rot", erzeugeHausFelder("rot", 0));
@@ -68,20 +69,60 @@ public class Spielfeld {
     }
 
     private List<Feld> erzeugeHausFelder(String farbe, int index) {
-        List<Feld> felder = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            felder.add(new HausFeld(new int[]{index, i}, farbe));
+        List<Feld> felderListe = new ArrayList<>();
+        int[][] koordinaten;
+
+        switch (farbe.toLowerCase()) {
+            case "rot":
+                koordinaten = new int[][] { {0,0}, {0,1}, {1,0}, {1,1} }; break;
+            case "blau":
+                koordinaten = new int[][] { {0,9}, {0,10}, {1,9}, {1,10} }; break;
+            case "gruen":
+                koordinaten = new int[][] { {9,0}, {9,1}, {10,0}, {10,1} }; break;
+            case "gelb":
+                koordinaten = new int[][] { {9,9}, {9,10}, {10,9}, {10,10} }; break;
+            default:
+                koordinaten = new int[0][0]; break;
         }
-        return felder;
+
+        for (int i = 0; i < koordinaten.length; i++) {
+            int[] pos = koordinaten[i];
+            HausFeld feld = new HausFeld(pos, farbe);
+            felder[pos[0]][pos[1]] = feld;
+            felderListe.add(feld);
+        }
+
+        return felderListe;
     }
 
+
     private List<Feld> erzeugeZielFelder(String farbe, int index) {
-        List<Feld> felder = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            felder.add(new ZielFeld(new int[]{index, i + 4}, farbe));
+        List<Feld> felderListe = new ArrayList<>();
+        int[][] zielKoordinaten;
+
+        switch (farbe.toLowerCase()) {
+            case "rot":
+                zielKoordinaten = new int[][] { {1,5}, {2,5}, {3,5}, {4,5} }; break;
+            case "gruen":
+                zielKoordinaten = new int[][] { {5,1}, {5,2}, {5,3}, {5,4} }; break;
+            case "gelb":
+                zielKoordinaten = new int[][] { {9,5}, {8,5}, {7,5}, {6,5} }; break;
+            case "blau":
+                zielKoordinaten = new int[][] { {5,9}, {5,8}, {5,7}, {5,6} }; break;
+            default:
+                zielKoordinaten = new int[0][0]; break;
         }
-        return felder;
+
+        for (int i = 0; i < zielKoordinaten.length; i++) {
+            int[] pos = zielKoordinaten[i];
+            ZielFeld feld = new ZielFeld(pos, farbe);
+            felder[pos[0]][pos[1]] = feld;
+            felderListe.add(feld);
+        }
+
+        return felderListe;
     }
+
 
     public Feld getStartfeldFuerSpieler(int spielerId) {
         return startfelder.get(spielerId);
@@ -95,86 +136,62 @@ public class Spielfeld {
         return zielFelder.getOrDefault(farbe.toLowerCase(), new ArrayList<>());
     }
 
-    public Feld getLaufFeld(int index) {
-        if (index >= 0 && index < laufweg.size()) {
-            return laufweg.get(index);
-        }
-        return null;
-    }
-
     public List<Feld> getLaufweg() {
         return laufweg;
     }
 
-    public Spielfigur getFigurAufFeld(int x, int y) {
-        if (x >= 0 && x < felder.length && y >= 0 && y < felder[0].length) {
-            Feld feld = felder[x][y];
-            return feld != null ? feld.getFigur() : null;
-        }
-        return null;
+    public int getFigurPosition(Feld feld) {
+        return laufweg.indexOf(feld);
     }
 
-    public int berechneNeuePosition(Spielfigur figur, int wurf) {
-        int aktuellePos = figur.getPositionIndex();
-        int startIndex = figur.getBesitzer().getStartIndex();
-        int laufwegIndex = (aktuellePos + wurf) % 40;
+    public Feld berechneNeuePosition(Spielfigur figur, int wurf) {
+        Feld aktuellesFeld = figur.getAktuellesFeld();
+        int bewegteFelder = figur.getBewegteFelder();
+        int neueBewegteFelder = bewegteFelder + wurf;
+        String farbe = figur.getFarbe().toLowerCase();
+        List<Feld> zielFelderSpieler = zielFelder.get(farbe);
 
-        if (figur.getPositionIndex() < 40 && ueberschreitetZiel(figur, wurf)) {
-            return -1; // Ziel überschritten
+        // Fall 1: Figur ist im Ziel → kann weiter in den Zielbereich laufen
+        if (istZielbereich(figur, aktuellesFeld)) {
+            int aktuellerZielIndex = zielFelderSpieler.indexOf(aktuellesFeld);
+            int neuerZielIndex = aktuellerZielIndex + wurf;
+
+            if (neuerZielIndex >= zielFelderSpieler.size()) {
+                return null; // außerhalb des Zielbereichs
+            }
+
+            Feld zielFeld = zielFelderSpieler.get(neuerZielIndex);
+            return (zielFeld.getFigur() == null) ? zielFeld : null;
         }
 
-        if (istZielbereich(figur, laufwegIndex)) {
-            return laufwegIndex;
+        // Fall 2: Bewegung endet im Zielbereich (ab 40)
+        if (bewegteFelder < 40 && neueBewegteFelder >= 40) {
+            int zielIndex = neueBewegteFelder - 40;
+
+            if (zielIndex >= zielFelderSpieler.size()) {
+                return null; // zu weit für Ziel
+            }
+
+            Feld zielFeld = zielFelderSpieler.get(zielIndex);
+            return (zielFeld.getFigur() == null) ? zielFeld : null;
         }
 
-        return laufwegIndex;
+        // Fall 3: Bewegung auf dem Laufweg
+        int neueIndex = (getFigurPosition(aktuellesFeld) + wurf) % laufweg.size();
+        Feld neuesFeld = laufweg.get(neueIndex);
+        return neuesFeld;
     }
 
-    public boolean istZielbereich(Spielfigur figur, int neuePosition) {
-        int zielStart = figur.getBesitzer().getZielStartIndex();
-        return neuePosition >= zielStart && neuePosition < zielStart + 4;
+
+
+    public boolean istZielbereich(Spielfigur figur, Feld feld) {
+        return zielFelder.get(figur.getFarbe().toLowerCase()).contains(feld);
     }
 
     public boolean ueberschreitetZiel(Spielfigur figur, int wurf) {
-        int pos = figur.getPositionIndex();
-        int zielStart = figur.getBesitzer().getZielStartIndex();
-        int maxWeg = 39 - figur.getBesitzer().getStartIndex();
-        int zielPos = pos + wurf - maxWeg - 1;
-        return zielPos > 3;
+        int bewegt = figur.getBewegteFelder();
+        return bewegt < 40 && (bewegt + wurf) > 43; // weil Ziel hat max. 4 Felder (0-3)
     }
-
-    public Spielfigur getZielFeld(Spieler spieler, int zielIndex) {
-        int absZielPos = spieler.getZielStartIndex() + zielIndex;
-        return this.getFigurAufFeld(absZielPos);
-    }
-
-    public Spielfigur getFigurAufFeld(int position) {
-        if(position >= 0 && position < laufweg.size()) {
-            return laufweg.get(position).getFigur();
-        }
-        return null;
-    }
-
-    public void setzeFigurAufFeld(Spielfigur figur, int positionIndex) {
-        if (positionIndex < 0) {
-            // Figur ist im Haus, kein Feld zu setzen
-            return;
-        }
-        // Altes Feld leeren, falls Figur schon auf dem Spielfeld war
-        if (figur.getPositionIndex() >= 0) {
-            Feld alt = laufweg.get(figur.getPositionIndex());
-            alt.setFigur(null);
-        }
-
-        // Neues Feld besetzen
-        Feld feld = laufweg.get(positionIndex);
-        feld.setFigur(figur);
-        figur.setAktuellesFeld(feld);
-
-        // Position aktualisieren!
-        figur.setPositionIndex(positionIndex);
-    }
-
 
     public void zeigeSpielfeldAn() {
         for (int y = 0; y < 11; y++) {
@@ -187,6 +204,13 @@ public class Spielfeld {
                     String farbCode = getFarbCode(figur.getFarbe());
                     System.out.print(farbCode + "[" + figur.getNummer() + "] " + ANSI_RESET);
                 } else {
+                    if(feld instanceof ZielFeld) {
+                        String farbcode = getFarbCode(((ZielFeld) feld).getFarbe());
+                        System.out.printf("%-4s",farbcode + " ZF " + ANSI_RESET);
+                    } else if(feld instanceof HausFeld) {
+                        String farbcode = getFarbCode(((HausFeld) feld).getFarbe());
+                        System.out.printf("%-4s",farbcode + " HF " + ANSI_RESET);
+                    }
                     System.out.print(feld.toString());
                 }
             }

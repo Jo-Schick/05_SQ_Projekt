@@ -25,6 +25,7 @@ public class SpielController {
             System.out.println("\n---------------------------------------------------");
             System.out.println("🔴 Spieler: " + aktuellerSpieler.getFarbe() + " ist am Zug.");
 
+            // Wenn alle Figuren im Haus sind, darf 3 mal gewürfelt werden, sonst nur 1 mal
             int versuche = aktuellerSpieler.getFiguren().stream().allMatch(Spielfigur::istImHaus) ? 3 : 1;
             int wurf = 0;
             boolean zugGemacht = false;
@@ -68,13 +69,14 @@ public class SpielController {
                 }
 
                 if (zugErfolgreich) {
-                    // ✅ Wurf wurde erfolgreich verwendet → Schleife abbrechen
+                    // Spieler hat gewonnen?
                     if (zugController.hatSpielerGewonnen(aktuellerSpieler)) {
                         System.out.println("🏆 Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN! 🎉");
                         spielLaeuft = false;
                         break;
                     }
 
+                    // Bonuswurf bei 6
                     if (wurf == 6) {
                         wurf = zugController.wuerfeln();
                         System.out.println("🎲 Bonuswurf nach 6: " + wurf);
@@ -84,16 +86,16 @@ public class SpielController {
                             spiel.naechsterSpieler();
                             break;
                         }
-                        // ⚠️ Neuer Wurf → neue Auswahl erlaubt
+                        // Neue Auswahl mit Bonuswurf möglich
                         continue;
                     } else {
-                        // ❌ keine 6 → nächster Spieler
+                        // Kein Bonus, nächster Spieler
                         spiel.naechsterSpieler();
                         break;
                     }
 
                 } else {
-                    // ❌ Ungültiger Versuch → Spieler darf erneut Figur wählen mit gleichem Wurf
+                    // Ungültiger Zug, nochmal Figur wählen
                     continue;
                 }
 
@@ -126,6 +128,6 @@ public class SpielController {
     private String positionAlsString(Spielfigur f) {
         if (f.istImHaus()) return "Im Haus";
         if (f.istImZiel()) return "Im Ziel";
-        return "Position " + f.getPositionIndex();
+        return "Position " + spiel.getSpielfeld().getFigurPosition(f.getAktuellesFeld());
     }
 }
