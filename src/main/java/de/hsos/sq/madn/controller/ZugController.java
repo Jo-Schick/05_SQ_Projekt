@@ -68,7 +68,6 @@ public class ZugController {
         return true;
     }
 
-
     private boolean setzeFigurInsHaus(Spielfigur figur) {
         if (figur == null || figur.getFarbe() == null) return false;
 
