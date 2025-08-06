@@ -10,7 +10,7 @@ public class Regelwerk {
     public boolean darfFigurSetzen(Spieler spieler, Spielfigur figur, int wurf) {
         if (!figur.istImHaus() || wurf != 6) return false;
 
-        Feld startFeld = spieler.getSpielfeld().getStartfeldFuerSpieler(spieler.getId());
+        Feld startFeld = spieler.getSpielfeld().getLaufweg().get(spieler.getStartIndex());
         Spielfigur aufStart = startFeld.getFigur();
 
         // Darf gesetzt werden, wenn Feld leer oder Gegnerfigur da steht
