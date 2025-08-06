@@ -60,7 +60,7 @@ public class SpielController {
                 Spielfigur gewaehlteFigur = figuren.get(index);
 
                 boolean zugErfolgreich;
-                if (gewaehlteFigur.istImHaus()) {
+                if (gewaehlteFigur.istImHaus() || gewaehlteFigur.istImZiel()) {
                     zugErfolgreich = zugController.setzeFigurAusHaus(aktuellerSpieler, gewaehlteFigur, wurf);
                     System.out.println(zugErfolgreich ? "🚶 Figur aus dem Haus gesetzt." : "❌ Das war nicht erlaubt.");
                 } else {

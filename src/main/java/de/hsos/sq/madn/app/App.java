@@ -4,7 +4,6 @@ import de.hsos.sq.madn.controller.SpielController;
 import de.hsos.sq.madn.model.Spiel;
 import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfeld;
-import de.hsos.sq.madn.ui.GUI;
 
 import java.util.ArrayList;
 
