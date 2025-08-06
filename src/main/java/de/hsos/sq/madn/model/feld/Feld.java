@@ -3,7 +3,7 @@ package de.hsos.sq.madn.model.feld;
 import de.hsos.sq.madn.model.Spielfigur;
 
 public abstract class Feld {
-    protected int[] position;         // z. B. {x, y} oder Laufindex
+    protected int[] position;         // z.B. {x, y} oder Laufindex
     protected Spielfigur figur;       // Figur, die aktuell auf dem Feld steht (null wenn leer)
 
     public Feld(int[] position) {

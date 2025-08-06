@@ -56,7 +56,7 @@ public class Spielfeld {
         startfelder.put(3, laufweg.get(30)); // links
         felder[4][10] = startfelder.get(3);
 
-        // 🔴 Haus- und Zielfelder initialisieren
+        // Haus- und Zielfelder initialisieren
         hausFelder.put("rot", erzeugeHausFelder("rot", 0));
         hausFelder.put("blau", erzeugeHausFelder("blau", 1));
         hausFelder.put("gruen", erzeugeHausFelder("gruen", 2));
@@ -122,7 +122,6 @@ public class Spielfeld {
 
         return felderListe;
     }
-
 
     public Feld getStartfeldFuerSpieler(int spielerId) {
         return startfelder.get(spielerId);

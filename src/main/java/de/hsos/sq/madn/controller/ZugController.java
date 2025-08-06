@@ -8,12 +8,10 @@ import java.util.List;
 
 public class ZugController {
     private Spiel spiel;
-    public Regelwerk regelwerk;
     private Wuerfel wuerfel;
 
     public ZugController(Spiel spiel) {
         this.spiel = spiel;
-        this.regelwerk = new Regelwerk();
         this.wuerfel = new Wuerfel();
     }
 
@@ -22,7 +20,7 @@ public class ZugController {
     }
 
     public boolean setzeFigurAusHaus(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!regelwerk.darfFigurSetzen(spieler, figur, wurf)) return false;
+        if (!Regelwerk.darfFigurSetzen(spieler, figur, wurf)) return false;
 
         Spielfeld spielfeld = spiel.getSpielfeld();
         Feld startFeld = spielfeld.getLaufweg().get(spieler.getStartIndex());
@@ -44,7 +42,7 @@ public class ZugController {
     }
 
     public boolean zieheFigur(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!regelwerk.darfZiehen(spieler, figur, wurf, spiel.getSpielfeld())) return false;
+        if (!Regelwerk.darfZiehen(spieler, figur, wurf, spiel.getSpielfeld())) return false;
 
         Feld zielFeld = spiel.getSpielfeld().berechneNeuePosition(figur, wurf);
         if (zielFeld == null) return false;
@@ -99,6 +97,6 @@ public class ZugController {
     }
 
     public boolean hatSpielerGewonnen(Spieler spieler) {
-        return regelwerk.hatSpielerGewonnen(spieler);
+        return Regelwerk.hatSpielerGewonnen(spieler);
     }
 }

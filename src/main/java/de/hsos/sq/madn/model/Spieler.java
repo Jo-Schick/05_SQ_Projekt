@@ -26,17 +26,45 @@ public class Spieler {
         }
     }
 
-    public int getId() { return id; }
-    public String getName() { return name; }
-    public String getFarbe() { return farbe; }
-    public List<Spielfigur> getFiguren() { return figuren; }
-    public Spielfeld getSpielfeld() { return spielfeld; }
+    public int getId() {
+        return id;
+    }
 
-    public void setId(int id) { this.id = id; }
-    public void setName(String name) { this.name = name; }
-    public void setFarbe(String farbe) { this.farbe = farbe.toLowerCase(); }
-    public void setSpielfeld(Spielfeld spielfeld) { this.spielfeld = spielfeld; }
-    public void setFiguren(List<Spielfigur> figuren) { this.figuren = figuren; }
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getFarbe() {
+        return farbe;
+    }
+
+    public void setFarbe(String farbe) {
+        this.farbe = farbe.toLowerCase();
+    }
+
+    public List<Spielfigur> getFiguren() {
+        return figuren;
+    }
+
+    public void setFiguren(List<Spielfigur> figuren) {
+        this.figuren = figuren;
+    }
+
+    public Spielfeld getSpielfeld() {
+        return spielfeld;
+    }
+
+    public void setSpielfeld(Spielfeld spielfeld) {
+        this.spielfeld = spielfeld;
+    }
 
     public de.hsos.sq.madn.model.feld.Feld getStartfeld() {
         return spielfeld.getStartfeldFuerSpieler(this.id);
@@ -52,21 +80,31 @@ public class Spieler {
 
     public int getStartIndex() {
         switch (farbe.toLowerCase()) {
-            case "rot": return 0;
-            case "gruen": return 10;
-            case "gelb": return 20;
-            case "blau": return 30;
-            default: throw new IllegalArgumentException("Unbekannte Farbe: " + farbe);
+            case "rot":
+                return 0;
+            case "gruen":
+                return 10;
+            case "gelb":
+                return 20;
+            case "blau":
+                return 30;
+            default:
+                throw new IllegalArgumentException("Unbekannte Farbe: " + farbe);
         }
     }
 
     public int getZielStartIndex() {
         switch (farbe.toLowerCase()) {
-            case "rot": return 100;
-            case "gruen": return 110;
-            case "gelb": return 120;
-            case "blau": return 130;
-            default: throw new IllegalArgumentException("Unbekannte Farbe: " + farbe);
+            case "rot":
+                return 100;
+            case "gruen":
+                return 110;
+            case "gelb":
+                return 120;
+            case "blau":
+                return 130;
+            default:
+                throw new IllegalArgumentException("Unbekannte Farbe: " + farbe);
         }
     }
 

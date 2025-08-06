@@ -17,16 +17,33 @@ public class Spielfigur {
         this.farbe = farbe.toLowerCase();
     }
 
-    public Feld getAktuellesFeld() { return aktuellesFeld; }
-    public void setAktuellesFeld(Feld feld) { this.aktuellesFeld = feld; }
+    public Feld getAktuellesFeld() {
+        return aktuellesFeld;
+    }
 
-    public String getFarbe() { return farbe; }
-    public int getNummer() { return nummer; }
+    public void setAktuellesFeld(Feld feld) {
+        this.aktuellesFeld = feld;
+    }
 
-    public int getBewegteFelder() { return bewegteFelder; }
-    public void setBewegteFelder(int f) { this.bewegteFelder = f; }
+    public String getFarbe() {
+        return farbe;
+    }
 
-    public Spieler getBesitzer() { return besitzer; }
+    public int getNummer() {
+        return nummer;
+    }
+
+    public int getBewegteFelder() {
+        return bewegteFelder;
+    }
+
+    public void setBewegteFelder(int f) {
+        this.bewegteFelder = f;
+    }
+
+    public Spieler getBesitzer() {
+        return besitzer;
+    }
 
     public boolean istImHaus() {
         return aktuellesFeld instanceof HausFeld;
@@ -35,6 +52,7 @@ public class Spielfigur {
     public boolean istImZiel() {
         return aktuellesFeld instanceof ZielFeld;
     }
+
     @Override
     public String toString() {
         return farbe.charAt(0) + "" + nummer;

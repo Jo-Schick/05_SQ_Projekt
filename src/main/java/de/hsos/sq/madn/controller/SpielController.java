@@ -33,7 +33,7 @@ public class SpielController {
             for (int i = 0; i < versuche; i++) {
                 wurf = zugController.wuerfeln();
                 System.out.println("🎲 Wurf " + (i + 1) + ": " + wurf);
-                if (zugController.regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
+                if (Regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
                     zugGemacht = true;
                     break;
                 }
@@ -81,7 +81,7 @@ public class SpielController {
                         wurf = zugController.wuerfeln();
                         System.out.println("🎲 Bonuswurf nach 6: " + wurf);
 
-                        if (!zugController.regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
+                        if (!Regelwerk.istZugMoeglich(aktuellerSpieler, wurf, spiel.getSpielfeld())) {
                             System.out.println("⛔ Kein gültiger Zug mit Bonuswurf möglich.");
                             spiel.naechsterSpieler();
                             break;
