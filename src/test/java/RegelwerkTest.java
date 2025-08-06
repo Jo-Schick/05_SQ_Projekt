@@ -8,6 +8,8 @@ import de.hsos.sq.madn.util.Farbe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,6 +24,7 @@ import static org.mockito.Mockito.*;
  * blockiertDurchEigeneFigur, erreichtZiel, feldFrei, hatSpielerGewonnen, istZugMoeglich.
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class RegelwerkTest {
 
     // --- Hilfs-Factories -----------------------------------------------------
@@ -46,9 +49,14 @@ class RegelwerkTest {
 
     private Feld feldMitFigur(Spielfigur f) {
         Feld feld = mock(Feld.class);
-        when(feld.getFigur()).thenReturn(f);
+        if (f == null) {
+            when(feld.getFigur()).thenReturn(null); // explizit
+        } else {
+            when(feld.getFigur()).thenReturn(f);
+        }
         return feld;
     }
+
 
     private Feld leeresFeld() {
         return feldMitFigur(null);

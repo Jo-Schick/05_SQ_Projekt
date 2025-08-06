@@ -4,6 +4,7 @@ import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfeld;
 import de.hsos.sq.madn.model.Spielfigur;
 import de.hsos.sq.madn.model.feld.Feld;
+import de.hsos.sq.madn.model.feld.ZielFeld;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public final class Regelwerk {
 
     public static boolean darfSchlagen(Spielfigur ziehendeFigur, Feld zielFeld) {
         // Zielbereich darf nicht geschlagen werden
-        if (zielFeld instanceof de.hsos.sq.madn.model.feld.ZielFeld) return false;
+        if (zielFeld instanceof ZielFeld) return false;
 
         Spielfigur gegnerFigur = zielFeld.getFigur();
         if (gegnerFigur == null) return false;
