@@ -1,14 +1,16 @@
 package de.hsos.sq.madn.model.feld;
 
-public class ZielFeld extends Feld {
-    private final String farbe;
+import de.hsos.sq.madn.util.Farbe;
 
-    public ZielFeld(int[] position, String farbe) {
+public class ZielFeld extends Feld {
+    private final Farbe farbe;
+
+    public ZielFeld(int[] position, Farbe farbe) {
         super(position);
-        this.farbe = farbe.toLowerCase();
+        this.farbe = farbe;
     }
 
-    public String getFarbe() {
+    public Farbe getFarbe() {
         return farbe;
     }
 

@@ -1,18 +1,21 @@
 package de.hsos.sq.madn.model.feld;
 
-public class HausFeld extends Feld {
-    private final String farbe;
+import de.hsos.sq.madn.util.Farbe;
 
-    public HausFeld(int[] position, String farbe) {
+public class HausFeld extends Feld {
+    private final Farbe farbe;
+
+    public HausFeld(int[] position, Farbe farbe) {
         super(position);
-        this.farbe = farbe.toLowerCase();
+        this.farbe = farbe;
     }
 
-    public String getFarbe() {
+    public Farbe getFarbe() {
         return farbe;
     }
 
     @Override
     public String toString() {
-        return "";    }
+        return "";
+    }
 }

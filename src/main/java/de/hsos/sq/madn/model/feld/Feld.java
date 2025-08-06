@@ -10,13 +10,21 @@ public abstract class Feld {
         this.position = position;
     }
 
-    public int[] getPosition() { return position; }
+    public int[] getPosition() {
+        return position;
+    }
 
-    public Spielfigur getFigur() { return figur; }
+    public Spielfigur getFigur() {
+        return figur;
+    }
 
-    public void setFigur(Spielfigur figur) { this.figur = figur; }
+    public void setFigur(Spielfigur figur) {
+        this.figur = figur;
+    }
 
-    public boolean istFrei() { return figur == null; }
+    public boolean istFrei() {
+        return figur == null;
+    }
 
     public abstract String toString();
 }

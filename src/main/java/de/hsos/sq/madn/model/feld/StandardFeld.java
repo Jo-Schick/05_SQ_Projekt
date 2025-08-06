@@ -8,6 +8,6 @@ public class StandardFeld extends Feld {
 
     @Override
     public String toString() {
-        return String.format("%-4s",figur == null ? "[ ]" : figur.toString());
+        return String.format("%-4s", figur == null ? "[ ]" : figur.toString());
     }
 }

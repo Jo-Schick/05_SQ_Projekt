@@ -15,10 +15,7 @@ public final class Regelwerk {
         if (!figur.istImHaus() || wurf != 6) return false;
 
         Feld startFeld = spieler.getSpielfeld().getLaufweg().get(spieler.getStartIndex());
-        Spielfigur aufStart = startFeld.getFigur();
-
-        // Darf gesetzt werden, wenn Feld leer oder Gegnerfigur da steht
-        return aufStart == null || !aufStart.getFarbe().equals(spieler.getFarbe());
+        return feldFrei(startFeld, spieler);
     }
 
     public static boolean darfZiehen(Spieler spieler, Spielfigur figur, int wurf, Spielfeld spielfeld) {

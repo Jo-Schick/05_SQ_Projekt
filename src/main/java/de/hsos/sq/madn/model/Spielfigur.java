@@ -3,18 +3,19 @@ package de.hsos.sq.madn.model;
 import de.hsos.sq.madn.model.feld.Feld;
 import de.hsos.sq.madn.model.feld.HausFeld;
 import de.hsos.sq.madn.model.feld.ZielFeld;
+import de.hsos.sq.madn.util.Farbe;
 
 public class Spielfigur {
     private Feld aktuellesFeld;
-    private String farbe;
+    private Farbe farbe;
     private int nummer;
     private int bewegteFelder;
     private Spieler besitzer;
 
-    public Spielfigur(int nummer, Spieler besitzer, String farbe) {
+    public Spielfigur(int nummer, Spieler besitzer, Farbe farbe) {
         this.nummer = nummer;
         this.besitzer = besitzer;
-        this.farbe = farbe.toLowerCase();
+        this.farbe = farbe;
     }
 
     public Feld getAktuellesFeld() {
@@ -25,7 +26,7 @@ public class Spielfigur {
         this.aktuellesFeld = feld;
     }
 
-    public String getFarbe() {
+    public Farbe getFarbe() {
         return farbe;
     }
 
@@ -55,6 +56,6 @@ public class Spielfigur {
 
     @Override
     public String toString() {
-        return farbe.charAt(0) + "" + nummer;
+        return farbe.getFarbBuchstabe() + "" + nummer;
     }
 }
