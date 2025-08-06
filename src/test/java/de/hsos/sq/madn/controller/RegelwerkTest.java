@@ -59,7 +59,6 @@ class RegelwerkTest {
         return feld;
     }
 
-
     private Feld leeresFeld() {
         return feldMitFigur(null);
     }
