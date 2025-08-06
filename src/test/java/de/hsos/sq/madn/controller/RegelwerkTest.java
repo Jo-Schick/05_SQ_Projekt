@@ -1,4 +1,5 @@
-import de.hsos.sq.madn.controller.Regelwerk;
+package de.hsos.sq.madn.controller;
+
 import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfeld;
 import de.hsos.sq.madn.model.Spielfigur;
@@ -8,13 +9,17 @@ import de.hsos.sq.madn.util.Farbe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests für das feste Regelwerk (zustandslose Utility-Klasse).
@@ -22,6 +27,7 @@ import static org.mockito.Mockito.*;
  * blockiertDurchEigeneFigur, erreichtZiel, feldFrei, hatSpielerGewonnen, istZugMoeglich.
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class RegelwerkTest {
 
     // --- Hilfs-Factories -----------------------------------------------------
@@ -45,10 +51,14 @@ class RegelwerkTest {
     }
 
     private Feld feldMitFigur(Spielfigur f) {
-        Feld feld = mock(Feld.class);
-        when(feld.getFigur()).thenReturn(f);
+        Feld feld = new Feld(new int[]{0, 0}) {
+            @Override
+            public String toString() { return "TestFeld"; }
+        };
+        feld.setFigur(f);
         return feld;
     }
+
 
     private Feld leeresFeld() {
         return feldMitFigur(null);
@@ -70,7 +80,7 @@ class RegelwerkTest {
 
     @Test
     void darfFigurSetzen_mitSechs_undGegnerAufStart() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Farbe BLAU = Farbe.BLAU;
         Spielfeld board = mock(Spielfeld.class);
         Spielfigur gegner = figur(BLAU, false, false);
@@ -84,7 +94,7 @@ class RegelwerkTest {
 
     @Test
     void darfFigurSetzen_mitSechs_aberEigeneAufStart_blockiert() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         Spielfigur eigene = figur(ROT, false, false);
         Feld start = feldMitFigur(eigene);
@@ -97,7 +107,7 @@ class RegelwerkTest {
 
     @Test
     void darfFigurSetzen_ohneSechs_oderNichtImHaus() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         when(board.getLaufweg()).thenReturn(Arrays.asList(leeresFeld()));
         Spieler s = spieler(ROT, board, 0, Collections.emptyList());
@@ -112,7 +122,7 @@ class RegelwerkTest {
 
     @Test
     void darfZiehen_standardfeld_frei() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         Spieler s = spieler(ROT, board, 0, Collections.emptyList());
         Spielfigur p = figur(ROT, false, false);
@@ -126,7 +136,7 @@ class RegelwerkTest {
 
     @Test
     void darfZiehen_standardfeld_blockiertDurchEigenen() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         Spieler s = spieler(ROT, board, 0, Collections.emptyList());
         Spielfigur p = figur(ROT, false, false);
@@ -143,7 +153,7 @@ class RegelwerkTest {
 
     @Test
     void darfZiehen_zielbereich_keinUeberschreiten_undFrei() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         Spieler s = spieler(ROT, board, 0, Collections.emptyList());
         Spielfigur p = figur(ROT, false, false);
@@ -158,7 +168,7 @@ class RegelwerkTest {
 
     @Test
     void darfZiehen_zielbereich_ueberschreitetZiel_oderBelegt() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spielfeld board = mock(Spielfeld.class);
         Spieler s = spieler(ROT, board, 0, Collections.emptyList());
         Spielfigur p = figur(ROT, false, false);
@@ -213,7 +223,7 @@ class RegelwerkTest {
 
     @Test
     void blockiertDurchEigeneFigur_und_feldFrei() {
-        Farbe ROT =Farbe.ROT;
+        Farbe ROT = Farbe.ROT;
         Spieler s = spieler(ROT, mock(Spielfeld.class), 0, Collections.emptyList());
 
         Feld leer = leeresFeld();
