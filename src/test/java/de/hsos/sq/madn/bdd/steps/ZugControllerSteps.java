@@ -9,6 +9,7 @@ import de.hsos.sq.madn.model.feld.Feld;
 import de.hsos.sq.madn.util.Farbe;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
+import io.cucumber.java.de.Und;
 import io.cucumber.java.de.Wenn;
 
 import java.util.ArrayList;
@@ -77,6 +78,7 @@ public class ZugControllerSteps {
     }
 
     @Dann("steht {string} mit Figur {int} im Haus")
+    @Und("{string} steht mit Figur {int} im Haus")
     public void figurStehtImHaus(String name, int figurIndex) {
         Spieler spieler = findeSpieler(name);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
