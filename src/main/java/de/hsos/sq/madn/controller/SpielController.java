@@ -8,12 +8,17 @@ import java.util.List;
 import java.util.Scanner;
 
 public class SpielController {
-    private Spiel spiel;
-    private ZugController zugController;
+    private final Spiel spiel;
+    private final ZugController zugController;
 
     public SpielController(Spiel spiel) {
         this.spiel = spiel;
         this.zugController = new ZugController(spiel);
+    }
+
+    public SpielController(Spiel spiel, ZugController zugController) {
+        this.spiel = spiel;
+        this.zugController = zugController;
     }
 
     public void spielStarten() {

@@ -7,8 +7,8 @@ import de.hsos.sq.madn.model.feld.ZielFeld;
 import java.util.List;
 
 public class ZugController {
-    private Spiel spiel;
-    private Wuerfel wuerfel;
+    private final Spiel spiel;
+    private final Wuerfel wuerfel;
 
     public ZugController(Spiel spiel) {
         this.spiel = spiel;

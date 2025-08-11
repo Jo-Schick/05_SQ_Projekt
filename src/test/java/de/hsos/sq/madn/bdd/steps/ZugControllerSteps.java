@@ -1,0 +1,101 @@
+package de.hsos.sq.madn.bdd.steps;
+
+import de.hsos.sq.madn.controller.ZugController;
+import de.hsos.sq.madn.model.Spiel;
+import de.hsos.sq.madn.model.Spieler;
+import de.hsos.sq.madn.model.Spielfeld;
+import de.hsos.sq.madn.model.Spielfigur;
+import de.hsos.sq.madn.model.feld.Feld;
+import de.hsos.sq.madn.util.Farbe;
+import io.cucumber.java.de.Angenommen;
+import io.cucumber.java.de.Dann;
+import io.cucumber.java.de.Wenn;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class ZugControllerSteps {
+
+    private Spielfeld spielfeld;
+    private Spiel spiel;
+    private List<Spieler> spielerListe = new ArrayList<>();
+    private ZugController zugController;
+
+    private Spieler findeSpieler(String name) {
+        return spielerListe.stream()
+                .filter(s -> s.getName().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Kein Spieler mit Name " + name));
+    }
+
+    @Angenommen("ein neues Spiel mit Spielern")
+    public void neuesSpielMitSpielern(io.cucumber.datatable.DataTable dataTable) {
+        spielfeld = new Spielfeld();
+        List<Spieler> spielerListe = new ArrayList<>();
+
+        for (Map<String, String> row : dataTable.asMaps()) {
+            String name = row.get("Name");
+            String farbe = row.get("Farbe");
+            Spieler s = new Spieler(spielerListe.size() + 1, name, Farbe.valueOf(farbe), spielfeld);
+            spielerListe.add(s);
+        }
+
+        this.spielerListe = spielerListe;
+        this.spiel = new Spiel(spielerListe, spielfeld);
+        this.zugController = new ZugController(spiel);
+    }
+
+    @Angenommen("folgende Situation")
+    public void folgendeSituation(io.cucumber.datatable.DataTable dataTable) {
+        for (Map<String, String> row : dataTable.asMaps()) {
+            String spielerName = row.get("Spieler");
+            int figurIndex = Integer.parseInt(row.get("Figur"));
+            int laufIndex = Integer.parseInt(row.get("LaufIndex"));
+
+            Spieler spieler = findeSpieler(spielerName);
+            Spielfigur figur = spieler.getFiguren().get(figurIndex);
+
+            // Figur von altem Feld entfernen
+            if (figur.getAktuellesFeld() != null) {
+                figur.getAktuellesFeld().setFigur(null);
+            }
+
+            Feld zielFeld = spielfeld.getLaufweg().get(laufIndex);
+            zielFeld.setFigur(figur);
+            figur.setAktuellesFeld(zielFeld);
+        }
+    }
+
+    @Wenn("{string} versucht, Figur {int} mit einer {int} einzusetzen")
+    public void figurEinsetzen(String name, int figurIndex, int wurf) {
+        Spieler spieler = findeSpieler(name);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        zugController.setzeFigurAusHaus(spieler, figur, wurf);
+    }
+
+    @Dann("steht {string} mit Figur {int} im Haus")
+    public void figurStehtImHaus(String name, int figurIndex) {
+        Spieler spieler = findeSpieler(name);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        assertTrue(figur.istImHaus(), "Figur %d von %s sollte im Haus stehen");
+    }
+
+    @Dann("steht {string} mit Figur {int} auf dem Startfeld")
+    public void figurStehtAufStartfeld(String name, int figurIndex) {
+        Spieler spieler = findeSpieler(name);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        Feld erwartetes = spielfeld.getLaufweg().get(spieler.getStartIndex());
+        assertSame(erwartetes, figur.getAktuellesFeld(),
+                "Figur %d von %s sollte auf dem Startfeld stehen");
+    }
+
+    @Wenn("{string} mit Figur {int} um {int} Felder zieht")
+    public void ziehtFigurUm(String spielerName, int figurIndex, int wurf) {
+        Spieler spieler = findeSpieler(spielerName);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        zugController.zieheFigur(spieler, figur, wurf);
+    }
+}
