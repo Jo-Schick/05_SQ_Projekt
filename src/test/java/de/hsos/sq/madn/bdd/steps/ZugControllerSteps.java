@@ -40,7 +40,7 @@ public class ZugControllerSteps {
         for (Map<String, String> row : dataTable.asMaps()) {
             String name = row.get("Name");
             String farbe = row.get("Farbe");
-            Spieler s = new Spieler(name, Farbe.valueOf(farbe), spielfeld);
+            Spieler s = new Spieler(name, Farbe.valueOf(farbe));
             spielerListe.add(s);
         }
 
@@ -89,7 +89,7 @@ public class ZugControllerSteps {
     public void figurStehtAufStartfeld(String name, int figurIndex) {
         Spieler spieler = findeSpieler(name);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
-        Feld erwartetes = spielfeld.getLaufweg().get(spieler.getStartIndex());
+        Feld erwartetes = spielfeld.getStartfeld(spieler.getFarbe());
         assertSame(erwartetes, figur.getAktuellesFeld(),
                 "Figur %d von %s sollte auf dem Startfeld stehen");
     }

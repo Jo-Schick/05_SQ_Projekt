@@ -19,10 +19,10 @@ public class SetupTests {
         ArrayList<Spieler> spieler = new ArrayList<>();
         Spielfeld spielfeld = new Spielfeld();
 
-        spieler.add(new Spieler("A", Farbe.GRUEN, spielfeld));
-        spieler.add(new Spieler("B", Farbe.GELB, spielfeld));
-        spieler.add(new Spieler("C", Farbe.ROT, spielfeld));
-        spieler.add(new Spieler("D", Farbe.BLAU, spielfeld));
+        spieler.add(new Spieler("Alice", Farbe.GRUEN));
+        spieler.add(new Spieler("Bob", Farbe.GELB));
+        spieler.add(new Spieler("Carol", Farbe.ROT));
+        spieler.add(new Spieler("Dave", Farbe.BLAU));
         spiel = new Spiel(spieler, spielfeld);
     }
 
@@ -30,28 +30,28 @@ public class SetupTests {
 
     @Test
     public void testSpieleranzahl() {
-        Assertions.assertEquals(spiel.getSpieler().size(), 4);
+        Assertions.assertEquals(4, spiel.getSpieler().size());
     }
 
     @Test
     public void testSpieleranzahlFalscheAnzahl() {
-        Assertions.assertNotEquals(spiel.getSpieler().size(), 6);
+        Assertions.assertNotEquals(6, spiel.getSpieler().size());
     }
 
     @Test
     public void testSpielfigurAnzahlProSpieler() {
-        Assertions.assertEquals(spiel.getSpieler().get(0).getFiguren().size(), 4);
-        Assertions.assertEquals(spiel.getSpieler().get(1).getFiguren().size(), 4);
-        Assertions.assertEquals(spiel.getSpieler().get(2).getFiguren().size(), 4);
-        Assertions.assertEquals(spiel.getSpieler().get(3).getFiguren().size(), 4);
+        Assertions.assertEquals(4, spiel.getSpieler().get(0).getFiguren().size());
+        Assertions.assertEquals(4, spiel.getSpieler().get(1).getFiguren().size());
+        Assertions.assertEquals(4, spiel.getSpieler().get(2).getFiguren().size());
+        Assertions.assertEquals(4, spiel.getSpieler().get(3).getFiguren().size());
     }
 
     @Test
     public void testSpielfigurAnzahlProSpielerFalscheAnzahl() {
-        Assertions.assertNotEquals(spiel.getSpieler().get(0).getFiguren().size(), 2);
-        Assertions.assertNotEquals(spiel.getSpieler().get(1).getFiguren().size(), 3);
-        Assertions.assertNotEquals(spiel.getSpieler().get(2).getFiguren().size(), 5);
-        Assertions.assertNotEquals(spiel.getSpieler().get(3).getFiguren().size(), 6);
+        Assertions.assertNotEquals(2, spiel.getSpieler().get(0).getFiguren().size());
+        Assertions.assertNotEquals(3, spiel.getSpieler().get(1).getFiguren().size());
+        Assertions.assertNotEquals(5, spiel.getSpieler().get(2).getFiguren().size());
+        Assertions.assertNotEquals(6, spiel.getSpieler().get(3).getFiguren().size());
     }
 
     @Test
@@ -66,5 +66,4 @@ public class SetupTests {
         Spielfigur figur = spieler.getFiguren().get(0);
         Assertions.assertEquals(spieler, figur.getBesitzer());
     }
-
 }

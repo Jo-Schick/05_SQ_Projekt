@@ -12,31 +12,67 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 /**
- * Tests für das feste Regelwerk (zustandslose Utility-Klasse).
- * Fokus: darfFigurSetzen, darfZiehen (inkl. Zielbereich), darfSchlagen,
- * blockiertDurchEigeneFigur, erreichtZiel, feldFrei, hatSpielerGewonnen, istZugMoeglich.
+ * Tests des Regelwerks mit echtem Feld & Stub-Spielfeld.
+ * Wir mocken nur Spieler/Spielfigur (leichte Value-Objekte).
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class RegelwerkTest {
 
-    // --- Hilfs-Factories -----------------------------------------------------
+    /** Kleines, echtes Feld für die Tests. */
+    static class TestFeld extends Feld {
+        TestFeld() { super(new int[]{0,0}); }
+        @Override public String toString() { return "TestFeld"; }
+    }
 
-    private Spieler spieler(Farbe farbe, Spielfeld spielfeld, int startIndex, List<Spielfigur> figuren) {
+    /**
+     * Stub für Spielfeld: überschreibt nur die vom Regelwerk genutzten Methoden.
+     * Der Super-Konstruktor baut zwar das große Brett auf, aber wir ignorieren dessen Zustand,
+     * indem wir hier eigene Rückgaben liefern.
+     */
+    static class StubSpielfeld extends Spielfeld {
+        private List<Feld> laufweg = new ArrayList<>();
+        private Feld nextBerechnetePosition;
+        private boolean nextIstZielbereich;
+        private boolean nextUeberschreitetZiel;
+
+        StubSpielfeld withLaufweg(List<Feld> lw) {
+            this.laufweg = lw;
+            return this;
+        }
+        StubSpielfeld withBerechnetePosition(Feld ziel) {
+            this.nextBerechnetePosition = ziel;
+            return this;
+        }
+        StubSpielfeld withIstZielbereich(boolean b) {
+            this.nextIstZielbereich = b;
+            return this;
+        }
+        StubSpielfeld withUeberschreitetZiel(boolean b) {
+            this.nextUeberschreitetZiel = b;
+            return this;
+        }
+
+        @Override public List<Feld> getLaufweg() { return laufweg; }
+        @Override public Feld berechneNeuePosition(Spielfigur f, int wurf) { return nextBerechnetePosition; }
+        @Override public boolean istZielbereich(Spielfigur f, Feld feld) { return nextIstZielbereich; }
+        @Override public boolean ueberschreitetZiel(Spielfigur f, int wurf) { return nextUeberschreitetZiel; }
+    }
+
+    // --- kleine Helfer --------------------------------------------------------
+
+    private Spieler spieler(Farbe farbe, List<Spielfigur> figuren) {
         Spieler s = mock(Spieler.class);
         when(s.getFarbe()).thenReturn(farbe);
-        when(s.getSpielfeld()).thenReturn(spielfeld);
-        when(s.getStartIndex()).thenReturn(startIndex);
         when(s.getFiguren()).thenReturn(figuren);
         return s;
     }
@@ -50,147 +86,124 @@ class RegelwerkTest {
     }
 
     private Feld feldMitFigur(Spielfigur f) {
-        Feld feld = new Feld(new int[]{0, 0}) {
-            @Override
-            public String toString() { return "TestFeld"; }
-        };
+        Feld feld = new TestFeld();
         feld.setFigur(f);
         return feld;
     }
 
-    private Feld leeresFeld() {
-        return feldMitFigur(null);
-    }
+    private Feld leeresFeld() { return feldMitFigur(null); }
 
     // --- darfFigurSetzen -----------------------------------------------------
 
     @Test
     void darfFigurSetzen_mitSechs_undStartfeldLeer() {
-        Farbe ROT = Farbe.ROT; // funktioniert mit String oder Enum – equals() im Regelwerk gleicht ab
-        Spielfeld board = mock(Spielfeld.class);
-        Feld start = leeresFeld();
-        when(board.getLaufweg()).thenReturn(Arrays.asList(start)); // index 0
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, true, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withLaufweg(List.of(leeresFeld()));
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
-        assertTrue(Regelwerk.darfFigurSetzen(s, p, 6));
+        assertTrue(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
     @Test
     void darfFigurSetzen_mitSechs_undGegnerAufStart() {
-        Farbe ROT = Farbe.ROT;
-        Farbe BLAU = Farbe.BLAU;
-        Spielfeld board = mock(Spielfeld.class);
-        Spielfigur gegner = figur(BLAU, false, false);
-        Feld start = feldMitFigur(gegner);
-        when(board.getLaufweg()).thenReturn(Arrays.asList(start));
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, true, false);
+        Spielfigur gegner = figur(Farbe.BLAU, false, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withLaufweg(List.of(feldMitFigur(gegner)));
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
-        assertTrue(Regelwerk.darfFigurSetzen(s, p, 6));
+        assertTrue(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
     @Test
     void darfFigurSetzen_mitSechs_aberEigeneAufStart_blockiert() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        Spielfigur eigene = figur(ROT, false, false);
-        Feld start = feldMitFigur(eigene);
-        when(board.getLaufweg()).thenReturn(Arrays.asList(start));
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, true, false);
+        Spielfigur eigene = figur(Farbe.ROT, false, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withLaufweg(List.of(feldMitFigur(eigene)));
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
-        assertFalse(Regelwerk.darfFigurSetzen(s, p, 6));
+        assertFalse(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
     @Test
     void darfFigurSetzen_ohneSechs_oderNichtImHaus() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        when(board.getLaufweg()).thenReturn(Arrays.asList(leeresFeld()));
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, false, false); // nicht im Haus
+        StubSpielfeld board = new StubSpielfeld()
+                .withLaufweg(List.of(leeresFeld()));
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false); // nicht im Haus
 
-        assertFalse(Regelwerk.darfFigurSetzen(s, p, 6)); // nicht im Haus
-        when(p.istImHaus()).thenReturn(true);
-        assertFalse(Regelwerk.darfFigurSetzen(s, p, 5)); // kein Wurf=6
+        assertFalse(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6)); // nicht im Haus
+        when(spielfigur.istImHaus()).thenReturn(true);
+        assertFalse(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 5)); // kein 6er
     }
 
-    // --- darfZiehen (Standardfelder) -----------------------------------------
+    // --- darfZiehen (Standard) ------------------------------------------------
 
     @Test
     void darfZiehen_standardfeld_frei() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, false, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(false);
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false);
 
-        Feld ziel = leeresFeld();
-        when(board.berechneNeuePosition(p, 3)).thenReturn(ziel);
-        when(board.istZielbereich(p, ziel)).thenReturn(false);
-
-        assertTrue(Regelwerk.darfZiehen(s, p, 3, board));
+        assertTrue(Regelwerk.darfZiehen(board, spieler, spielfigur, 3));
     }
 
     @Test
     void darfZiehen_standardfeld_blockiertDurchEigenen() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, false, false);
+        Spielfigur eigene = figur(Farbe.ROT, false, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withBerechnetePosition(feldMitFigur(eigene))
+                .withIstZielbereich(false);
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false);
 
-        Spielfigur eigene = figur(ROT, false, false);
-        Feld ziel = feldMitFigur(eigene);
-        when(board.berechneNeuePosition(p, 2)).thenReturn(ziel);
-        when(board.istZielbereich(p, ziel)).thenReturn(false);
-
-        assertFalse(Regelwerk.darfZiehen(s, p, 2, board));
+        assertFalse(Regelwerk.darfZiehen(board, spieler, spielfigur, 2));
     }
 
     // --- darfZiehen (Zielbereich) --------------------------------------------
 
     @Test
     void darfZiehen_zielbereich_keinUeberschreiten_undFrei() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, false, false);
+        StubSpielfeld board = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(false);
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false);
 
-        Feld ziel = leeresFeld();
-        when(board.berechneNeuePosition(p, 4)).thenReturn(ziel);
-        when(board.istZielbereich(p, ziel)).thenReturn(true);
-        when(board.ueberschreitetZiel(p, 4)).thenReturn(false);
-
-        assertTrue(Regelwerk.darfZiehen(s, p, 4, board));
+        assertTrue(Regelwerk.darfZiehen(board, spieler, spielfigur, 4));
     }
 
     @Test
     void darfZiehen_zielbereich_ueberschreitetZiel_oderBelegt() {
-        Farbe ROT = Farbe.ROT;
-        Spielfeld board = mock(Spielfeld.class);
-        Spieler s = spieler(ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(ROT, false, false);
+        // belegt
+        StubSpielfeld boardBelegt = new StubSpielfeld()
+                .withBerechnetePosition(feldMitFigur(figur(Farbe.BLAU, false, false)))
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(false);
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false);
+        assertFalse(Regelwerk.darfZiehen(boardBelegt, spieler, spielfigur, 1));
 
-        Feld zielBelegt = feldMitFigur(figur(Farbe.BLAU, false, false)); // belegt
-        when(board.berechneNeuePosition(p, 1)).thenReturn(zielBelegt);
-        when(board.istZielbereich(p, zielBelegt)).thenReturn(true);
-        when(board.ueberschreitetZiel(p, 1)).thenReturn(false);
-        assertFalse(Regelwerk.darfZiehen(s, p, 1, board)); // belegt
-
-        Feld ziel = leeresFeld();
-        when(board.berechneNeuePosition(p, 5)).thenReturn(ziel);
-        when(board.istZielbereich(p, ziel)).thenReturn(true);
-        when(board.ueberschreitetZiel(p, 5)).thenReturn(true);
-        assertFalse(Regelwerk.darfZiehen(s, p, 5, board)); // überschreitet
+        // überschreitet Ziel
+        StubSpielfeld boardUeber = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(true);
+        assertFalse(Regelwerk.darfZiehen(boardUeber, spieler, spielfigur, 5));
     }
 
     @Test
     void darfZiehen_imHaus_nichtErlaubt() {
-        Spielfeld board = mock(Spielfeld.class);
-        Spieler s = spieler(Farbe.ROT, board, 0, Collections.emptyList());
-        Spielfigur p = figur(Farbe.ROT, true, false);
+        StubSpielfeld board = new StubSpielfeld();
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+        Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
-        assertFalse(Regelwerk.darfZiehen(s, p, 3, board));
+        assertFalse(Regelwerk.darfZiehen(board, spieler, spielfigur, 3));
     }
 
     // --- darfSchlagen ---------------------------------------------------------
@@ -221,115 +234,103 @@ class RegelwerkTest {
 
     @Test
     void blockiertDurchEigeneFigur_und_feldFrei() {
-        Farbe ROT = Farbe.ROT;
-        Spieler s = spieler(ROT, mock(Spielfeld.class), 0, Collections.emptyList());
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
 
         Feld leer = leeresFeld();
-        assertTrue(Regelwerk.feldFrei(leer, s));
-        assertFalse(Regelwerk.blockiertDurchEigeneFigur(s, leer));
+        assertTrue(Regelwerk.feldFrei(leer, spieler));
+        assertFalse(Regelwerk.blockiertDurchEigeneFigur(spieler, leer));
 
-        Feld eigen = feldMitFigur(figur(ROT, false, false));
-        assertFalse(Regelwerk.feldFrei(eigen, s));
-        assertTrue(Regelwerk.blockiertDurchEigeneFigur(s, eigen));
+        Feld eigen = feldMitFigur(figur(Farbe.ROT, false, false));
+        assertFalse(Regelwerk.feldFrei(eigen, spieler));
+        assertTrue(Regelwerk.blockiertDurchEigeneFigur(spieler, eigen));
 
         Feld gegner = feldMitFigur(figur(Farbe.BLAU, false, false));
-        assertTrue(Regelwerk.feldFrei(gegner, s));
-        assertFalse(Regelwerk.blockiertDurchEigeneFigur(s, gegner));
+        assertTrue(Regelwerk.feldFrei(gegner, spieler));
+        assertFalse(Regelwerk.blockiertDurchEigeneFigur(spieler, gegner));
     }
 
     // --- erreichtZiel ---------------------------------------------------------
 
     @Test
     void erreichtZiel_true_wennZielbereich_undNichtUeberschritten() {
-        Spielfeld board = mock(Spielfeld.class);
-        Spielfigur p = figur(Farbe.ROT, false, false);
-        Feld ziel = leeresFeld();
+        StubSpielfeld board = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(false);
+        Spielfigur spielfigur = figur(Farbe.ROT, false, false);
 
-        when(board.berechneNeuePosition(p, 3)).thenReturn(ziel);
-        when(board.istZielbereich(p, ziel)).thenReturn(true);
-        when(board.ueberschreitetZiel(p, 3)).thenReturn(false);
-
-        assertTrue(Regelwerk.erreichtZiel(p, 3, board));
+        assertTrue(Regelwerk.erreichtZiel(board, spielfigur, 3));
     }
 
     @Test
     void erreichtZiel_false_wennKeinZielbereich_oderUeberschritten() {
-        Spielfeld board = mock(Spielfeld.class);
+        // kein Zielbereich
+        StubSpielfeld board1 = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(false);
         Spielfigur p = figur(Farbe.ROT, false, false);
-        Feld feld = leeresFeld();
+        assertFalse(Regelwerk.erreichtZiel(board1, p, 2));
 
-        when(board.berechneNeuePosition(p, 2)).thenReturn(feld);
-        when(board.istZielbereich(p, feld)).thenReturn(false);
-        assertFalse(Regelwerk.erreichtZiel(p, 2, board));
-
-        when(board.berechneNeuePosition(p, 4)).thenReturn(feld);
-        when(board.istZielbereich(p, feld)).thenReturn(true);
-        when(board.ueberschreitetZiel(p, 4)).thenReturn(true);
-        assertFalse(Regelwerk.erreichtZiel(p, 4, board));
+        // überschreitet Ziel
+        StubSpielfeld board2 = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(true);
+        assertFalse(Regelwerk.erreichtZiel(board2, p, 4));
     }
 
     // --- hatSpielerGewonnen ---------------------------------------------------
 
     @Test
     void hatSpielerGewonnen_wennAlleImZiel() {
-        Spielfeld board = mock(Spielfeld.class);
         Spielfigur f1 = figur(Farbe.ROT, false, true);
         Spielfigur f2 = figur(Farbe.ROT, false, true);
         Spielfigur f3 = figur(Farbe.ROT, false, true);
         Spielfigur f4 = figur(Farbe.ROT, false, true);
 
-        Spieler s = spieler(Farbe.ROT, board, 0, Arrays.asList(f1, f2, f3, f4));
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2, f3, f4));
 
-        assertTrue(Regelwerk.hatSpielerGewonnen(s));
+        assertTrue(Regelwerk.hatSpielerGewonnen(spieler));
     }
 
     @Test
     void hatSpielerGewonnen_false_wennEineNichtImZiel() {
-        Spielfeld board = mock(Spielfeld.class);
         Spielfigur f1 = figur(Farbe.ROT, false, true);
         Spielfigur f2 = figur(Farbe.ROT, false, true);
         Spielfigur f3 = figur(Farbe.ROT, false, true);
         Spielfigur f4 = figur(Farbe.ROT, false, false);
 
-        Spieler s = spieler(Farbe.ROT, board, 0, Arrays.asList(f1, f2, f3, f4));
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2, f3, f4));
 
-        assertFalse(Regelwerk.hatSpielerGewonnen(s));
+        assertFalse(Regelwerk.hatSpielerGewonnen(spieler));
     }
 
     // --- istZugMoeglich -------------------------------------------------------
 
     @Test
     void istZugMoeglich_true_wennEinsetzenOderZiehenMoeglich() {
-        Spielfeld board = mock(Spielfeld.class);
+        // Startfeld leer => Einsetzen möglich
+        StubSpielfeld board = new StubSpielfeld()
+                .withLaufweg(List.of(leeresFeld()))
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(false);
 
-        Spielfigur f1 = figur(Farbe.ROT, true, false);  // im Haus
-        Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen
+        Spielfigur f1 = figur(Farbe.ROT, true,  false); // im Haus (für Einsetzen mit 6)
+        Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen (Ziehen möglich)
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2));
 
-        Spieler s = spieler(Farbe.ROT, board, 0, Arrays.asList(f1, f2));
-
-        // Einsetzen möglich: Startfeld leer
-        Feld start = leeresFeld();
-        when(board.getLaufweg()).thenReturn(Arrays.asList(start));
-
-        // Ziehen von f2 möglich (Standardfeld)
-        Feld ziel = leeresFeld();
-        when(board.berechneNeuePosition(f2, 3)).thenReturn(ziel);
-        when(board.istZielbereich(f2, ziel)).thenReturn(false);
-
-        assertTrue(Regelwerk.istZugMoeglich(s, 6, board)); // wegen Einsetzen oder Ziehen
+        assertTrue(Regelwerk.istZugMoeglich(board, spieler, 6));
     }
 
     @Test
     void istZugMoeglich_false_wennNichtsGeht() {
-        Spielfeld board = mock(Spielfeld.class);
+        StubSpielfeld board = new StubSpielfeld()
+                .withBerechnetePosition(null); // Ziehen nicht möglich
 
-        Spielfigur f1 = figur(Farbe.ROT, true, false);  // im Haus, aber keine 6
-        Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen, aber Ziel null
+        Spielfigur f1 = figur(Farbe.ROT, true,  false); // im Haus, aber Wurf ≠ 6
+        Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen, aber kein Ziel
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2));
 
-        Spieler s = spieler(Farbe.ROT, board, 0, Arrays.asList(f1, f2));
-
-        when(board.berechneNeuePosition(f2, 2)).thenReturn(null);
-
-        assertFalse(Regelwerk.istZugMoeglich(s, 2, board));
+        assertFalse(Regelwerk.istZugMoeglich(board, spieler, 2));
     }
 }
