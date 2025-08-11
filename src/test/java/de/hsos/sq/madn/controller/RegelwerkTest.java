@@ -12,13 +12,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Tests des Regelwerks mit echtem Feld & Stub-Spielfeld.
@@ -27,48 +26,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class RegelwerkTest {
-
-    /** Kleines, echtes Feld für die Tests. */
-    static class TestFeld extends Feld {
-        TestFeld() { super(new int[]{0,0}); }
-        @Override public String toString() { return "TestFeld"; }
-    }
-
-    /**
-     * Stub für Spielfeld: überschreibt nur die vom Regelwerk genutzten Methoden.
-     * Der Super-Konstruktor baut zwar das große Brett auf, aber wir ignorieren dessen Zustand,
-     * indem wir hier eigene Rückgaben liefern.
-     */
-    static class StubSpielfeld extends Spielfeld {
-        private List<Feld> laufweg = new ArrayList<>();
-        private Feld nextBerechnetePosition;
-        private boolean nextIstZielbereich;
-        private boolean nextUeberschreitetZiel;
-
-        StubSpielfeld withLaufweg(List<Feld> lw) {
-            this.laufweg = lw;
-            return this;
-        }
-        StubSpielfeld withBerechnetePosition(Feld ziel) {
-            this.nextBerechnetePosition = ziel;
-            return this;
-        }
-        StubSpielfeld withIstZielbereich(boolean b) {
-            this.nextIstZielbereich = b;
-            return this;
-        }
-        StubSpielfeld withUeberschreitetZiel(boolean b) {
-            this.nextUeberschreitetZiel = b;
-            return this;
-        }
-
-        @Override public List<Feld> getLaufweg() { return laufweg; }
-        @Override public Feld berechneNeuePosition(Spielfigur f, int wurf) { return nextBerechnetePosition; }
-        @Override public boolean istZielbereich(Spielfigur f, Feld feld) { return nextIstZielbereich; }
-        @Override public boolean ueberschreitetZiel(Spielfigur f, int wurf) { return nextUeberschreitetZiel; }
-    }
-
-    // --- kleine Helfer --------------------------------------------------------
 
     private Spieler spieler(Farbe farbe, List<Spielfigur> figuren) {
         Spieler s = mock(Spieler.class);
@@ -85,15 +42,17 @@ class RegelwerkTest {
         return f;
     }
 
+    // --- kleine Helfer --------------------------------------------------------
+
     private Feld feldMitFigur(Spielfigur f) {
         Feld feld = new TestFeld();
         feld.setFigur(f);
         return feld;
     }
 
-    private Feld leeresFeld() { return feldMitFigur(null); }
-
-    // --- darfFigurSetzen -----------------------------------------------------
+    private Feld leeresFeld() {
+        return feldMitFigur(null);
+    }
 
     @Test
     void darfFigurSetzen_mitSechs_undStartfeldLeer() {
@@ -116,11 +75,16 @@ class RegelwerkTest {
         assertTrue(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
+    // --- darfFigurSetzen -----------------------------------------------------
+
     @Test
     void darfFigurSetzen_mitSechs_aberEigeneAufStart_blockiert() {
         Spielfigur eigene = figur(Farbe.ROT, false, false);
+        Feld belegtesStart = feldMitFigur(eigene);
+
         StubSpielfeld board = new StubSpielfeld()
-                .withLaufweg(List.of(feldMitFigur(eigene)));
+                .withStartfeld(eigene.getFarbe(), belegtesStart);
+
         Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
         Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
@@ -138,8 +102,6 @@ class RegelwerkTest {
         when(spielfigur.istImHaus()).thenReturn(true);
         assertFalse(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 5)); // kein 6er
     }
-
-    // --- darfZiehen (Standard) ------------------------------------------------
 
     @Test
     void darfZiehen_standardfeld_frei() {
@@ -164,7 +126,7 @@ class RegelwerkTest {
         assertFalse(Regelwerk.darfZiehen(board, spieler, spielfigur, 2));
     }
 
-    // --- darfZiehen (Zielbereich) --------------------------------------------
+    // --- darfZiehen (Standard) ------------------------------------------------
 
     @Test
     void darfZiehen_zielbereich_keinUeberschreiten_undFrei() {
@@ -197,6 +159,8 @@ class RegelwerkTest {
         assertFalse(Regelwerk.darfZiehen(boardUeber, spieler, spielfigur, 5));
     }
 
+    // --- darfZiehen (Zielbereich) --------------------------------------------
+
     @Test
     void darfZiehen_imHaus_nichtErlaubt() {
         StubSpielfeld board = new StubSpielfeld();
@@ -205,8 +169,6 @@ class RegelwerkTest {
 
         assertFalse(Regelwerk.darfZiehen(board, spieler, spielfigur, 3));
     }
-
-    // --- darfSchlagen ---------------------------------------------------------
 
     @Test
     void darfSchlagen_imZielbereich_nicht() {
@@ -230,7 +192,7 @@ class RegelwerkTest {
         assertTrue(Regelwerk.darfSchlagen(ziehende, gegner));
     }
 
-    // --- blockiertDurchEigeneFigur & feldFrei --------------------------------
+    // --- darfSchlagen ---------------------------------------------------------
 
     @Test
     void blockiertDurchEigeneFigur_und_feldFrei() {
@@ -249,8 +211,6 @@ class RegelwerkTest {
         assertFalse(Regelwerk.blockiertDurchEigeneFigur(spieler, gegner));
     }
 
-    // --- erreichtZiel ---------------------------------------------------------
-
     @Test
     void erreichtZiel_true_wennZielbereich_undNichtUeberschritten() {
         StubSpielfeld board = new StubSpielfeld()
@@ -261,6 +221,8 @@ class RegelwerkTest {
 
         assertTrue(Regelwerk.erreichtZiel(board, spielfigur, 3));
     }
+
+    // --- blockiertDurchEigeneFigur & feldFrei --------------------------------
 
     @Test
     void erreichtZiel_false_wennKeinZielbereich_oderUeberschritten() {
@@ -279,7 +241,7 @@ class RegelwerkTest {
         assertFalse(Regelwerk.erreichtZiel(board2, p, 4));
     }
 
-    // --- hatSpielerGewonnen ---------------------------------------------------
+    // --- erreichtZiel ---------------------------------------------------------
 
     @Test
     void hatSpielerGewonnen_wennAlleImZiel() {
@@ -305,7 +267,7 @@ class RegelwerkTest {
         assertFalse(Regelwerk.hatSpielerGewonnen(spieler));
     }
 
-    // --- istZugMoeglich -------------------------------------------------------
+    // --- hatSpielerGewonnen ---------------------------------------------------
 
     @Test
     void istZugMoeglich_true_wennEinsetzenOderZiehenMoeglich() {
@@ -315,7 +277,7 @@ class RegelwerkTest {
                 .withBerechnetePosition(leeresFeld())
                 .withIstZielbereich(false);
 
-        Spielfigur f1 = figur(Farbe.ROT, true,  false); // im Haus (für Einsetzen mit 6)
+        Spielfigur f1 = figur(Farbe.ROT, true, false); // im Haus (für Einsetzen mit 6)
         Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen (Ziehen möglich)
         Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2));
 
@@ -327,10 +289,89 @@ class RegelwerkTest {
         StubSpielfeld board = new StubSpielfeld()
                 .withBerechnetePosition(null); // Ziehen nicht möglich
 
-        Spielfigur f1 = figur(Farbe.ROT, true,  false); // im Haus, aber Wurf ≠ 6
+        Spielfigur f1 = figur(Farbe.ROT, true, false); // im Haus, aber Wurf ≠ 6
         Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen, aber kein Ziel
         Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2));
 
         assertFalse(Regelwerk.istZugMoeglich(board, spieler, 2));
+    }
+
+    // --- istZugMoeglich -------------------------------------------------------
+
+    /**
+     * Kleines, echtes Feld für die Tests.
+     */
+    static class TestFeld extends Feld {
+        TestFeld() {
+            super(new int[]{0, 0});
+        }
+
+        @Override
+        public String toString() {
+            return "TestFeld";
+        }
+    }
+
+    /**
+     * Stub für Spielfeld: überschreibt nur die vom Regelwerk genutzten Methoden.
+     * Der Super-Konstruktor baut zwar das große Brett auf, aber wir ignorieren dessen Zustand,
+     * indem wir hier eigene Rückgaben liefern.
+     */
+    static class StubSpielfeld extends Spielfeld {
+        private final Map<Farbe, Feld> start = new HashMap<>();
+        private List<Feld> laufweg = new ArrayList<>();
+        private Feld nextBerechnetePosition;
+        private boolean nextIstZielbereich;
+        private boolean nextUeberschreitetZiel;
+
+        StubSpielfeld withLaufweg(List<Feld> lw) {
+            this.laufweg = lw;
+            return this;
+        }
+
+        StubSpielfeld withBerechnetePosition(Feld ziel) {
+            this.nextBerechnetePosition = ziel;
+            return this;
+        }
+
+        StubSpielfeld withIstZielbereich(boolean b) {
+            this.nextIstZielbereich = b;
+            return this;
+        }
+
+        StubSpielfeld withUeberschreitetZiel(boolean b) {
+            this.nextUeberschreitetZiel = b;
+            return this;
+        }
+
+        StubSpielfeld withStartfeld(Farbe farbe, Feld feld) {
+            start.put(farbe, feld);
+            return this;
+        }
+
+        @Override
+        public List<Feld> getLaufweg() {
+            return laufweg;
+        }
+
+        @Override
+        public Feld berechneNeuePosition(Spielfigur f, int wurf) {
+            return nextBerechnetePosition;
+        }
+
+        @Override
+        public boolean istZielbereich(Spielfigur f, Feld feld) {
+            return nextIstZielbereich;
+        }
+
+        @Override
+        public boolean ueberschreitetZiel(Spielfigur f, int wurf) {
+            return nextUeberschreitetZiel;
+        }
+
+        @Override
+        public Feld getStartfeld(Farbe farbe) {
+            return start.get(farbe);
+        }
     }
 }

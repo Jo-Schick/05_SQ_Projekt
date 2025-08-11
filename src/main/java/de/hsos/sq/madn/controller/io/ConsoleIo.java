@@ -1,3 +1,11 @@
+/**
+ * Konsolen-I/O-Adapter
+ * Stellt Ausgaben über stdout bereit und liest Benutzerentscheidungen (Figurenwahl) von stdin.
+ *
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.controller.io;
 
 import de.hsos.sq.madn.model.Spielfigur;

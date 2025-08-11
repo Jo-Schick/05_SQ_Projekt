@@ -1,3 +1,19 @@
+/**
+ * Repräsentiert eine laufende Partie „Mensch ärgere dich nicht“.
+ * <p>
+ * Verantwortlichkeiten:
+ * - hält Spielfeld und feste Spielerliste
+ * - verwaltet, wer aktuell am Zug ist
+ * - initialisiert beim Start alle Figuren der Spieler in deren Hausfeldern
+ * <p>
+ * Design-Notizen:
+ * - Die Spielerliste wird defensiv kopiert und nur unveränderlich nach außen gegeben.
+ * - Der Startzustand wird einmalig im Konstruktor über {@link #initialisiereFigurenInsHaus()} hergestellt.
+ * <p>
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.model;
 
 import java.util.ArrayList;

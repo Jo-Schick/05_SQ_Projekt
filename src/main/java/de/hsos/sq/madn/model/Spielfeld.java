@@ -1,3 +1,22 @@
+/**
+ * Spielfeld des „Mensch ärgere dich nicht“-Spiels.
+ * <p>
+ * Verantwortlichkeiten:
+ * - Hält die 11×11-Feldmatrix, den zyklischen Laufweg (40 Felder),
+ * sowie je Farbe die Haus- und Zielspur.
+ * - Liefert Startfelder je Farbe und berechnet Zielfelder/Bewegungen.
+ * - Bietet eine einfache Konsolenvisualisierung.
+ * <p>
+ * Design-Notizen:
+ * - Das Brett ist statisch kodiert: Koordinaten für Laufweg, Haus- und Zielspuren
+ * sind fix hinterlegt (Board bleibt für alle Spiele identisch).
+ * - Startfelder je Farbe verweisen auf Elemente des Laufwegs (Index: ROT=0, BLAU=10,
+ * GELB=20, GRUEN=30).
+ * <p>
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.model;
 
 import de.hsos.sq.madn.model.feld.Feld;
@@ -13,11 +32,11 @@ import java.util.Map;
 
 public class Spielfeld {
     private static final String ANSI_RESET = "\u001B[0m";
-    private Feld[][] felder;
-    private List<Feld> laufweg;
-    private Map<Farbe, List<Feld>> hausFelder;
-    private Map<Farbe, List<Feld>> zielFelder;
-    private Map<Farbe, Feld> startfelder;
+    private final Feld[][] felder;
+    private final List<Feld> laufweg;
+    private final Map<Farbe, List<Feld>> hausFelder;
+    private final Map<Farbe, List<Feld>> zielFelder;
+    private final Map<Farbe, Feld> startfelder;
 
     public Spielfeld() {
         this.felder = new Feld[11][11];
@@ -30,18 +49,27 @@ public class Spielfeld {
 
     private void initialisiereSpielfeld() {
         int[][] laufwegKoordinaten = {
-                {0, 4}, {1, 4}, {2, 4}, {3, 4},
+                {0, 4},
+                {1, 4},
+                {2, 4},
+                {3, 4},
                 {4, 4}, {4, 3}, {4, 2}, {4, 1}, {4, 0},
-                {5, 0}, {6, 0},
-                {6, 1}, {6, 2}, {6, 3}, {6, 4},
-                {7, 4}, {8, 4}, {9, 4}, {10, 4},
-                {10, 5}, {10, 6},
-                {9, 6}, {8, 6}, {7, 6}, {6, 6},
-                {6, 7}, {6, 8}, {6, 9}, {6, 10},
-                {5, 10}, {4, 10},
-                {4, 9}, {4, 8}, {4, 7}, {4, 6},
-                {3, 6}, {2, 6}, {1, 6}, {0, 6},
-                {0, 5}
+                {5, 0},
+                {6, 0}, {6, 1}, {6, 2}, {6, 3}, {6, 4},
+                {7, 4},
+                {8, 4},
+                {9, 4},
+                {10, 4}, {10, 5}, {10, 6},
+                {9, 6},
+                {8, 6},
+                {7, 6},
+                {6, 6}, {6, 7}, {6, 8}, {6, 9}, {6, 10},
+                {5, 10},
+                {4, 10}, {4, 9}, {4, 8}, {4, 7}, {4, 6},
+                {3, 6},
+                {2, 6},
+                {1, 6},
+                {0, 6}, {0, 5}
         };
 
         for (int i = 0; i < laufwegKoordinaten.length; i++) {
@@ -223,7 +251,7 @@ public class Spielfeld {
                         String farbcode = ((HausFeld) feld).getFarbe().getAnsiCode();
                         System.out.printf("%-4s", farbcode + " HF " + ANSI_RESET);
                     }
-                    System.out.print(feld.toString());
+                    System.out.print(feld);
                 }
             }
             System.out.println();

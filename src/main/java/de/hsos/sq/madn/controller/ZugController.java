@@ -1,3 +1,18 @@
+/**
+ * ZugController
+ *
+ * Verantwortlich für die Ausführung einzelner Züge:
+ * - Würfeln (über Wuerfel)
+ * - Figuren aus dem Haus setzen
+ * - Figuren entlang des Laufwegs/ins Ziel bewegen
+ * - ggf. Schlagen von gegnerischen Figuren
+ *
+ * Die Zug-Erlaubnis wird ausschließlich über das Regelwerk geprüft.
+ *
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.controller;
 
 import de.hsos.sq.madn.model.*;

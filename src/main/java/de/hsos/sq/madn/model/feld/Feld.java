@@ -1,10 +1,23 @@
+/**
+ * Abstrakte Basisklasse für alle Feldtypen auf dem Spielbrett.
+ *
+ * Ein Feld hat:
+ * - eine feste Position (z. B. Koordinaten oder Laufweg-Index)
+ * - optional eine Spielfigur, die darauf steht (oder null, wenn das Feld frei ist)
+ *
+ * Unterklassen spezifizieren die konkrete Art des Feldes (Startfeld, Zielfeld, Standardfeld etc.).
+ *
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.model.feld;
 
 import de.hsos.sq.madn.model.Spielfigur;
 
 public abstract class Feld {
-    protected int[] position;         // z.B. {x, y} oder Laufindex
-    protected Spielfigur figur;       // Figur, die aktuell auf dem Feld steht (null wenn leer)
+    protected int[] position;
+    protected Spielfigur figur;
 
     public Feld(int[] position) {
         this.position = position;
@@ -26,5 +39,6 @@ public abstract class Feld {
         return figur == null;
     }
 
+    @Override
     public abstract String toString();
 }

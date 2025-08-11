@@ -1,3 +1,19 @@
+/**
+ * Enum für die Spielfarben im "Mensch ärgere dich nicht"-Spiel.
+ * <p>
+ * Jede Farbe ist durch:
+ * - Einen Buchstaben (z. B. 'R' für Rot)
+ * - Einen ANSI-Farbcode für Konsolenausgabe
+ * repräsentiert.
+ * <p>
+ * Verantwortlichkeiten:
+ * - Kapselt die Darstellung der Spielfarben und deren Konsolenfarbcodes.
+ * - Bietet Zugriff auf den Farb-Buchstaben und den ANSI-Code.
+ * <p>
+ * Autor: Jonas Schick, Hendrik Wenau
+ * Datum: 2025-08-11
+ */
+
 package de.hsos.sq.madn.util;
 
 public enum Farbe {
