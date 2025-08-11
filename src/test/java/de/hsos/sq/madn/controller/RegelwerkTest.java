@@ -38,7 +38,6 @@ class RegelwerkTest {
         when(s.getSpielfeld()).thenReturn(spielfeld);
         when(s.getStartIndex()).thenReturn(startIndex);
         when(s.getFiguren()).thenReturn(figuren);
-        when(s.getId()).thenReturn(1);
         return s;
     }
 

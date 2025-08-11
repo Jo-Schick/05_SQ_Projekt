@@ -20,10 +20,10 @@ public class ZugController {
     }
 
     public boolean setzeFigurAusHaus(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!Regelwerk.darfFigurSetzen(spieler, figur, wurf)) return false;
-
         Spielfeld spielfeld = spiel.getSpielfeld();
-        Feld startFeld = spielfeld.getLaufweg().get(spieler.getStartIndex());
+
+        if (!Regelwerk.darfFigurSetzen(spielfeld, spieler, figur, wurf)) return false;
+        Feld startFeld = spielfeld.getStartfeld(spieler.getFarbe());
 
         // Gegner schlagen
         Spielfigur gegner = startFeld.getFigur();
@@ -42,7 +42,8 @@ public class ZugController {
     }
 
     public boolean zieheFigur(Spieler spieler, Spielfigur figur, int wurf) {
-        if (!Regelwerk.darfZiehen(spieler, figur, wurf, spiel.getSpielfeld())) return false;
+        Spielfeld spielfeld = spiel.getSpielfeld();
+        if (!Regelwerk.darfZiehen(spielfeld, spieler, figur, wurf)) return false;
 
         Feld zielFeld = spiel.getSpielfeld().berechneNeuePosition(figur, wurf);
         if (zielFeld == null) return false;
@@ -71,7 +72,7 @@ public class ZugController {
     private boolean setzeFigurInsHaus(Spielfigur figur) {
         if (figur == null || figur.getFarbe() == null) return false;
 
-        Spieler besitzer = spiel.getSpielerListe().stream()
+        Spieler besitzer = spiel.getSpieler().stream()
                 .filter(s -> s.getFarbe().equals(figur.getFarbe()))
                 .findFirst()
                 .orElse(null);
@@ -91,7 +92,6 @@ public class ZugController {
                 return true;
             }
         }
-
         return false; // Kein freies Hausfeld
     }
 

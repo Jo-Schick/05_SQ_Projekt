@@ -1,33 +1,21 @@
 package de.hsos.sq.madn.util;
 
 public enum Farbe {
-    ROT(0, 100, 'R', "\u001B[31m"),
-    BLAU(10, 110, 'B', "\u001B[34m"),
-    GRUEN(20, 120, 'G', "\u001B[32m"),
-    GELB(30, 130, 'G', "\u001B[33m");
+    ROT('R', "\u001B[31m"),
+    BLAU('B', "\u001B[34m"),
+    GRUEN('G', "\u001B[32m"),
+    GELB('Y', "\u001B[33m");
 
-    private final int startIndex;
-    private final int zielStartIndex;
     private final char farbBuchstabe;
-    private final String farbCode;
+    private final String ansiCode;
 
-    Farbe(int startIndex, int zielStartIndex, char farbBuchstabe, String farbCode) {
-        this.startIndex = startIndex;
-        this.zielStartIndex = zielStartIndex;
+    Farbe(char farbBuchstabe, String farbCode) {
         this.farbBuchstabe = farbBuchstabe;
-        this.farbCode = farbCode;
+        this.ansiCode = farbCode;
     }
 
-    public String getFarbCode() {
-        return farbCode;
-    }
-
-    public int getStartIndex() {
-        return startIndex;
-    }
-
-    public int getZielStartIndex() {
-        return zielStartIndex;
+    public String getAnsiCode() {
+        return ansiCode;
     }
 
     public char getFarbBuchstabe() {

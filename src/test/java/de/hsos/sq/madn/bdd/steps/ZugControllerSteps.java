@@ -40,7 +40,7 @@ public class ZugControllerSteps {
         for (Map<String, String> row : dataTable.asMaps()) {
             String name = row.get("Name");
             String farbe = row.get("Farbe");
-            Spieler s = new Spieler(spielerListe.size() + 1, name, Farbe.valueOf(farbe), spielfeld);
+            Spieler s = new Spieler(name, Farbe.valueOf(farbe), spielfeld);
             spielerListe.add(s);
         }
 

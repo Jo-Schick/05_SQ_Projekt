@@ -12,14 +12,14 @@ public final class Regelwerk {
     private Regelwerk() {
     }
 
-    public static boolean darfFigurSetzen(Spieler spieler, Spielfigur figur, int wurf) {
+    public static boolean darfFigurSetzen(Spielfeld spielfeld, Spieler spieler, Spielfigur figur, int wurf) {
         if (!figur.istImHaus() || wurf != 6) return false;
 
-        Feld startFeld = spieler.getSpielfeld().getLaufweg().get(spieler.getStartIndex());
+        Feld startFeld = spielfeld.getStartfeld(spieler.getFarbe());
         return feldFrei(startFeld, spieler);
     }
 
-    public static boolean darfZiehen(Spieler spieler, Spielfigur figur, int wurf, Spielfeld spielfeld) {
+    public static boolean darfZiehen(Spielfeld spielfeld, Spieler spieler, Spielfigur figur, int wurf) {
         if (figur.istImHaus()) return false;
 
         Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
@@ -53,7 +53,7 @@ public final class Regelwerk {
         return figurAufFeld != null && figurAufFeld.getFarbe().equals(spieler.getFarbe());
     }
 
-    public static boolean erreichtZiel(Spielfigur figur, int wurf, Spielfeld spielfeld) {
+    public static boolean erreichtZiel(Spielfeld spielfeld, Spielfigur figur, int wurf) {
         Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
         return neuePosition != null &&
                 spielfeld.istZielbereich(figur, neuePosition) &&
@@ -70,12 +70,12 @@ public final class Regelwerk {
         return figuren.stream().allMatch(Spielfigur::istImZiel);
     }
 
-    public static boolean istZugMoeglich(Spieler spieler, int wurf, Spielfeld spielfeld) {
+    public static boolean istZugMoeglich(Spielfeld spielfeld, Spieler spieler, int wurf) {
         for (Spielfigur figur : spieler.getFiguren()) {
-            if (figur.istImHaus() && darfFigurSetzen(spieler, figur, wurf)) {
+            if (figur.istImHaus() && darfFigurSetzen(spielfeld, spieler, figur, wurf)) {
                 return true;
             }
-            if (darfZiehen(spieler, figur, wurf, spielfeld)) {
+            if (darfZiehen(spielfeld, spieler, figur, wurf)) {
                 return true;
             }
         }

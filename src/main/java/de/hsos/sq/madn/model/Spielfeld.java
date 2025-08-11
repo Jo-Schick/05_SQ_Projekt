@@ -17,7 +17,7 @@ public class Spielfeld {
     private List<Feld> laufweg;
     private Map<Farbe, List<Feld>> hausFelder;
     private Map<Farbe, List<Feld>> zielFelder;
-    private Map<Integer, Feld> startfelder;
+    private Map<Farbe, Feld> startfelder;
 
     public Spielfeld() {
         this.felder = new Feld[11][11];
@@ -52,43 +52,44 @@ public class Spielfeld {
             felder[x][y] = f;
         }
 
-        startfelder.put(0, laufweg.get(0));  // oben
-        felder[0][4] = startfelder.get(0);
-        startfelder.put(1, laufweg.get(10)); // rechts
-        felder[6][0] = startfelder.get(1);
-        startfelder.put(2, laufweg.get(20)); // unten
-        felder[10][6] = startfelder.get(2);
-        startfelder.put(3, laufweg.get(30)); // links
-        felder[4][10] = startfelder.get(3);
+        // nach dem Aufbau des Laufwegs:
+        startfelder.put(Farbe.ROT, laufweg.get(0)); // Links
+        startfelder.put(Farbe.BLAU, laufweg.get(10)); // Oben
+        startfelder.put(Farbe.GELB, laufweg.get(20)); // Rechts
+        startfelder.put(Farbe.GRUEN, laufweg.get(30)); // Unten
+
+        felder[0][4] = startfelder.get(Farbe.ROT); // Links
+        felder[6][0] = startfelder.get(Farbe.BLAU); // Oben
+        felder[10][6] = startfelder.get(Farbe.GELB); // Rechts
+        felder[4][10] = startfelder.get(Farbe.GRUEN); // Unten
 
         // Haus- und Zielfelder initialisieren
-        hausFelder.put(Farbe.ROT, erzeugeHausFelder(Farbe.ROT, 0));
-        hausFelder.put(Farbe.BLAU, erzeugeHausFelder(Farbe.BLAU, 1));
-        hausFelder.put(Farbe.GRUEN, erzeugeHausFelder(Farbe.GRUEN, 2));
-        hausFelder.put(Farbe.GELB, erzeugeHausFelder(Farbe.GELB, 3));
+        hausFelder.put(Farbe.ROT, erzeugeHausFelder(Farbe.ROT));
+        hausFelder.put(Farbe.BLAU, erzeugeHausFelder(Farbe.BLAU));
+        hausFelder.put(Farbe.GRUEN, erzeugeHausFelder(Farbe.GRUEN));
+        hausFelder.put(Farbe.GELB, erzeugeHausFelder(Farbe.GELB));
 
-        zielFelder.put(Farbe.ROT, erzeugeZielFelder(Farbe.ROT, 0));
-        zielFelder.put(Farbe.BLAU, erzeugeZielFelder(Farbe.BLAU, 1));
-        zielFelder.put(Farbe.GRUEN, erzeugeZielFelder(Farbe.GRUEN, 2));
-        zielFelder.put(Farbe.GELB, erzeugeZielFelder(Farbe.GELB, 3));
+        zielFelder.put(Farbe.ROT, erzeugeZielFelder(Farbe.ROT));
+        zielFelder.put(Farbe.BLAU, erzeugeZielFelder(Farbe.BLAU));
+        zielFelder.put(Farbe.GRUEN, erzeugeZielFelder(Farbe.GRUEN));
+        zielFelder.put(Farbe.GELB, erzeugeZielFelder(Farbe.GELB));
     }
 
-    private List<Feld> erzeugeHausFelder(Farbe farbe, int index) {
+    private List<Feld> erzeugeHausFelder(Farbe farbe) {
         List<Feld> felderListe = new ArrayList<>();
         int[][] koordinaten;
 
         switch (farbe) {
-            case Farbe.ROT:
-
+            case Farbe.ROT: // Oben Links
                 koordinaten = new int[][]{{0, 0}, {0, 1}, {1, 0}, {1, 1}};
                 break;
-            case Farbe.BLAU:
+            case Farbe.GRUEN: // Unten Links
                 koordinaten = new int[][]{{0, 9}, {0, 10}, {1, 9}, {1, 10}};
                 break;
-            case Farbe.GRUEN:
+            case Farbe.BLAU: // Oben Rechts
                 koordinaten = new int[][]{{9, 0}, {9, 1}, {10, 0}, {10, 1}};
                 break;
-            case Farbe.GELB:
+            case Farbe.GELB: // Unten Rechts
                 koordinaten = new int[][]{{9, 9}, {9, 10}, {10, 9}, {10, 10}};
                 break;
             default:
@@ -106,21 +107,21 @@ public class Spielfeld {
         return felderListe;
     }
 
-    private List<Feld> erzeugeZielFelder(Farbe farbe, int index) {
+    private List<Feld> erzeugeZielFelder(Farbe farbe) {
         List<Feld> felderListe = new ArrayList<>();
         int[][] zielKoordinaten;
 
         switch (farbe) {
-            case Farbe.ROT:
+            case Farbe.ROT: // Links
                 zielKoordinaten = new int[][]{{1, 5}, {2, 5}, {3, 5}, {4, 5}};
                 break;
-            case Farbe.GRUEN:
+            case Farbe.BLAU: // Oben
                 zielKoordinaten = new int[][]{{5, 1}, {5, 2}, {5, 3}, {5, 4}};
                 break;
-            case Farbe.GELB:
+            case Farbe.GELB: // Rechts
                 zielKoordinaten = new int[][]{{9, 5}, {8, 5}, {7, 5}, {6, 5}};
                 break;
-            case Farbe.BLAU:
+            case Farbe.GRUEN: // Unten
                 zielKoordinaten = new int[][]{{5, 9}, {5, 8}, {5, 7}, {5, 6}};
                 break;
             default:
@@ -128,8 +129,7 @@ public class Spielfeld {
                 break;
         }
 
-        for (int i = 0; i < zielKoordinaten.length; i++) {
-            int[] pos = zielKoordinaten[i];
+        for (int[] pos : zielKoordinaten) {
             ZielFeld feld = new ZielFeld(pos, farbe);
             felder[pos[0]][pos[1]] = feld;
             felderListe.add(feld);
@@ -138,8 +138,8 @@ public class Spielfeld {
         return felderListe;
     }
 
-    public Feld getStartfeldFuerSpieler(int spielerId) {
-        return startfelder.get(spielerId);
+    public Feld getStartfeld(Farbe farbe) {
+        return startfelder.get(farbe);
     }
 
     public List<Feld> getHausFelder(Farbe farbe) {
@@ -213,14 +213,14 @@ public class Spielfeld {
                     System.out.print("    ");
                 } else if (feld.getFigur() != null) {
                     Spielfigur figur = feld.getFigur();
-                    String farbCode = figur.getFarbe().getFarbCode();
+                    String farbCode = figur.getFarbe().getAnsiCode();
                     System.out.print(farbCode + "[" + figur.getNummer() + "] " + ANSI_RESET);
                 } else {
                     if (feld instanceof ZielFeld) {
-                        String farbcode = ((ZielFeld) feld).getFarbe().getFarbCode();
+                        String farbcode = ((ZielFeld) feld).getFarbe().getAnsiCode();
                         System.out.printf("%-4s", farbcode + " ZF " + ANSI_RESET);
                     } else if (feld instanceof HausFeld) {
-                        String farbcode = ((HausFeld) feld).getFarbe().getFarbCode();
+                        String farbcode = ((HausFeld) feld).getFarbe().getAnsiCode();
                         System.out.printf("%-4s", farbcode + " HF " + ANSI_RESET);
                     }
                     System.out.print(feld.toString());
