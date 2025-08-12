@@ -22,10 +22,7 @@
 package de.hsos.sq.madn.controller;
 
 import de.hsos.sq.madn.controller.io.UserIo;
-import de.hsos.sq.madn.model.Spiel;
-import de.hsos.sq.madn.model.Spieler;
-import de.hsos.sq.madn.model.Spielfeld;
-import de.hsos.sq.madn.model.Spielfigur;
+import de.hsos.sq.madn.model.*;
 
 import java.util.List;
 
@@ -34,12 +31,14 @@ public class SpielController {
     private final Spielfeld spielfeld;
     private final ZugController zugController;
     private final UserIo io;
+    private final Wuerfel wuerfel;
 
     public SpielController(Spiel spiel, ZugController zugController, UserIo io) {
         this.spiel = spiel;
         this.spielfeld = spiel.getSpielfeld();
         this.zugController = zugController;
         this.io = io;
+        this.wuerfel = new Wuerfel();
     }
 
     /**
@@ -55,7 +54,7 @@ public class SpielController {
         boolean zugMoeglich = false;
 
         for (int i = 0; i < versuche; i++) {
-            wurf = zugController.wuerfeln();
+            wurf = wuerfel.wuerfeln();
             io.show("🎲 Wurf " + (i + 1) + ": " + wurf);
             if (Regelwerk.istZugMoeglich(spielfeld, aktuellerSpieler, wurf)) {
                 zugMoeglich = true;
@@ -73,12 +72,11 @@ public class SpielController {
         while (true) {
             List<Spielfigur> figuren = aktuellerSpieler.getFiguren();
             spielfeld.zeigeSpielfeldAn();
-
             for (int i = 0; i < figuren.size(); i++) {
                 Spielfigur f = figuren.get(i);
                 io.show(i + ": Figur [" + positionAlsString(f) + "]");
             }
-
+            io.show("");
             int index = io.chooseFigureIndex(figuren);
             Spielfigur ausgewaehlteFigur = figuren.get(index);
 
@@ -104,7 +102,7 @@ public class SpielController {
 
             // Bonuswurf?
             if (wurf == 6) {
-                wurf = zugController.wuerfeln();
+                wurf = wuerfel.wuerfeln();
                 io.show("🎲 Bonuswurf nach 6: " + wurf);
                 if (!Regelwerk.istZugMoeglich(spielfeld, aktuellerSpieler, wurf)) {
                     io.show("⛔ Kein gültiger Zug mit Bonuswurf möglich.");

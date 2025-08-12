@@ -23,15 +23,9 @@ import java.util.List;
 
 public class ZugController {
     private final Spiel spiel;
-    private final Wuerfel wuerfel;
 
     public ZugController(Spiel spiel) {
         this.spiel = spiel;
-        this.wuerfel = new Wuerfel();
-    }
-
-    public int wuerfeln() {
-        return wuerfel.wuerfeln();
     }
 
     public boolean setzeFigurAusHaus(Spieler spieler, Spielfigur figur, int wurf) {
@@ -61,7 +55,6 @@ public class ZugController {
         if (!Regelwerk.darfZiehen(spielfeld, spieler, figur, wurf)) return false;
 
         Feld zielFeld = spiel.getSpielfeld().berechneNeuePosition(figur, wurf);
-        if (zielFeld == null) return false;
 
         // Gegner schlagen (außer im Zielbereich)
         if (!(zielFeld instanceof ZielFeld)) {

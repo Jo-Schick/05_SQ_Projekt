@@ -234,6 +234,7 @@ public class Spielfeld {
     }
 
     public void zeigeSpielfeldAn() {
+        System.out.println();
         for (int y = 0; y < 11; y++) {
             for (int x = 0; x < 11; x++) {
                 Feld feld = felder[x][y];
@@ -256,5 +257,6 @@ public class Spielfeld {
             }
             System.out.println();
         }
+        System.out.println();
     }
 }

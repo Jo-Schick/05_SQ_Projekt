@@ -16,6 +16,7 @@ import de.hsos.sq.madn.controller.io.UserIo;
 import de.hsos.sq.madn.model.Spiel;
 import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfeld;
+import de.hsos.sq.madn.model.Wuerfel;
 import de.hsos.sq.madn.util.Farbe;
 
 import java.util.List;

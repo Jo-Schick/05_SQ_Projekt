@@ -17,17 +17,19 @@
 package de.hsos.sq.madn.util;
 
 public enum Farbe {
-    ROT('R', "\u001B[31m"),
-    BLAU('B', "\u001B[34m"),
-    GRUEN('G', "\u001B[32m"),
-    GELB('Y', "\u001B[33m");
-
+    ROT('R', "\u001B[31m", 0),
+    BLAU('B', "\u001B[34m", 10),
+    GRUEN('G', "\u001B[32m", 30),
+    GELB('Y', "\u001B[33m", 20);
     private final char farbBuchstabe;
     private final String ansiCode;
 
-    Farbe(char farbBuchstabe, String farbCode) {
+    private final int laufwegOffset;
+
+    Farbe(char farbBuchstabe, String farbCode, int laufwegOffset) {
         this.farbBuchstabe = farbBuchstabe;
         this.ansiCode = farbCode;
+        this.laufwegOffset = laufwegOffset;
     }
 
     public String getAnsiCode() {
@@ -36,5 +38,9 @@ public enum Farbe {
 
     public char getFarbBuchstabe() {
         return farbBuchstabe;
+    }
+
+    public int getLaufwegOffset() {
+        return laufwegOffset;
     }
 }
