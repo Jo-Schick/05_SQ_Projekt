@@ -59,10 +59,9 @@ class RegelwerkTest {
         StubSpielfeld board = new StubSpielfeld()
                 .withStartfeld(Farbe.ROT, leeresFeld());
         
-        Spieler spieler = spieler(Farbe.ROT, Arrays.asList());
+        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
         Spielfigur spielfigur = figur(Farbe.ROT, true, false);
-        spieler.addFigur(spielfigur);
-        
+
         assertTrue(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
