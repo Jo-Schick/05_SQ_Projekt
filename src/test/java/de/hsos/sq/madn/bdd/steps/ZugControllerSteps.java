@@ -90,16 +90,16 @@ public class ZugControllerSteps {
     public void figurStehtImHaus(String name, int figurIndex) {
         Spieler spieler = findeSpieler(name);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
-        assertTrue(figur.istImHaus(), "Figur %d von %s sollte im Haus stehen");
+        assertTrue(figur.istImHaus());
     }
 
     @Dann("steht {string} mit Figur {int} auf dem Startfeld")
+    @Und("{string} steht mit Figur {int} auf dem Startfeld")
     public void figurStehtAufStartfeld(String name, int figurIndex) {
         Spieler spieler = findeSpieler(name);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
         Feld erwartetes = spielfeld.getStartfeld(spieler.getFarbe());
-        assertSame(erwartetes, figur.getAktuellesFeld(),
-                "Figur %d von %s sollte auf dem Startfeld stehen");
+        assertSame(erwartetes, figur.getAktuellesFeld());
     }
 
     @Wenn("{string} mit Figur {int} um {int} Felder zieht")
@@ -117,11 +117,11 @@ public class ZugControllerSteps {
     }
 
     @Dann("steht {string} mit Figur {int} im Ziel")
+    @Und("{string} steht mit Figur {int} im Ziel")
     public void figurStehtAufZielfeld(String name, int figurIndex) {
         Spieler spieler = findeSpieler(name);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
-        assertTrue(figur.istImZiel(),
-                "Figur %d von %s sollte im Ziel stehen");
+        assertTrue(figur.istImZiel());
     }
 
     @Dann("hat {string} gewonnen")
@@ -129,5 +129,15 @@ public class ZugControllerSteps {
     public void spielerHatGewonnen(String name) {
         Spieler spieler = findeSpieler(name);
         assertTrue(zugController.hatSpielerGewonnen(spieler));
+    }
+
+    @Dann("steht {string} mit Figur {int} auf Feld {int}")
+    @Und("{string} steht mit Figur {int} auf Feld {int}")
+    public void stehtMitFigurAufFeld(String name, int figurIndex, int laufIndex) {
+        Spieler spieler = findeSpieler(name);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        int aktuelles = spielfeld.getFigurPosition(figur.getAktuellesFeld());
+        // int next = (aktuelles + laufIndex) % 40;
+        assertSame(laufIndex, aktuelles);
     }
 }

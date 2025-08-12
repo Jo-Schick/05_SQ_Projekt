@@ -77,15 +77,15 @@ public class ZugController {
         return true;
     }
 
-    private boolean setzeFigurInsHaus(Spielfigur figur) {
-        if (figur == null || figur.getFarbe() == null) return false;
+    private void setzeFigurInsHaus(Spielfigur figur) {
+        if (figur == null || figur.getFarbe() == null) return;
 
         Spieler besitzer = spiel.getSpieler().stream()
                 .filter(s -> s.getFarbe().equals(figur.getFarbe()))
                 .findFirst()
                 .orElse(null);
 
-        if (besitzer == null) return false;
+        if (besitzer == null) return;
 
         List<Feld> hausFelder = spiel.getSpielfeld().getHausFelder(besitzer.getFarbe());
         for (Feld feld : hausFelder) {
@@ -97,10 +97,9 @@ public class ZugController {
                 feld.setFigur(figur);
                 figur.setAktuellesFeld(feld);
                 figur.setBewegteFelder(0);
-                return true;
+                return;
             }
         }
-        return false; // Kein freies Hausfeld
     }
 
     public boolean hatSpielerGewonnen(Spieler spieler) {
