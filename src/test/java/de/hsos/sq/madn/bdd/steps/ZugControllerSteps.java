@@ -7,6 +7,7 @@ import de.hsos.sq.madn.model.Spielfeld;
 import de.hsos.sq.madn.model.Spielfigur;
 import de.hsos.sq.madn.model.feld.Feld;
 import de.hsos.sq.madn.util.Farbe;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
 import io.cucumber.java.de.Und;
@@ -65,9 +66,15 @@ public class ZugControllerSteps {
                 figur.getAktuellesFeld().setFigur(null);
             }
 
+            // Auf definiertes Feld setzen
             Feld zielFeld = spielfeld.getLaufweg().get(laufIndex);
             zielFeld.setFigur(figur);
             figur.setAktuellesFeld(zielFeld);
+
+            // Bewegte Felder setzen
+            int pos = spielfeld.getFigurPosition(figur.getAktuellesFeld());
+            int offset = figur.getFarbe().getLaufwegOffset();
+            figur.setBewegteFelder(pos + offset);
         }
     }
 
@@ -99,6 +106,28 @@ public class ZugControllerSteps {
     public void ziehtFigurUm(String spielerName, int figurIndex, int wurf) {
         Spieler spieler = findeSpieler(spielerName);
         Spielfigur figur = spieler.getFiguren().get(figurIndex);
+
+        System.out.println("Vor dem Zug:");
+        spielfeld.zeigeSpielfeldAn();
+
         zugController.zieheFigur(spieler, figur, wurf);
+
+        System.out.println("Nach dem Zug:");
+        spielfeld.zeigeSpielfeldAn();
+    }
+
+    @Dann("steht {string} mit Figur {int} im Ziel")
+    public void figurStehtAufZielfeld(String name, int figurIndex) {
+        Spieler spieler = findeSpieler(name);
+        Spielfigur figur = spieler.getFiguren().get(figurIndex);
+        assertTrue(figur.istImZiel(),
+                "Figur %d von %s sollte im Ziel stehen");
+    }
+
+    @Dann("hat {string} gewonnen")
+    @Und("{string} hat gewonnen")
+    public void spielerHatGewonnen(String name) {
+        Spieler spieler = findeSpieler(name);
+        assertTrue(zugController.hatSpielerGewonnen(spieler));
     }
 }
