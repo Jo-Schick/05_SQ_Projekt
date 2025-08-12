@@ -37,6 +37,12 @@ public class Spieler {
             figuren.add(figur);
         }
     }
+    
+    public Spieler(Farbe farbe, ArrayList<Spielfigur> figuren) {
+    	this.name = "Dummy";
+        this.farbe = Objects.requireNonNull(farbe, "farbe darf nicht null sein");
+        this.figuren = figuren;
+    }
 
     public String getName() {
         return name;
@@ -46,6 +52,10 @@ public class Spieler {
         return farbe;
     }
 
+    public void addFigur(Spielfigur spielfigur) {
+    	this.figuren.add(spielfigur);
+    }
+    
     public List<Spielfigur> getFiguren() {
         return Collections.unmodifiableList(figuren);
     }

@@ -57,10 +57,12 @@ class RegelwerkTest {
     @Test
     void darfFigurSetzen_mitSechs_undStartfeldLeer() {
         StubSpielfeld board = new StubSpielfeld()
-                .withLaufweg(List.of(leeresFeld()));
-        Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
+                .withStartfeld(Farbe.ROT, leeresFeld());
+        
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList());
         Spielfigur spielfigur = figur(Farbe.ROT, true, false);
-
+        spieler.addFigur(spielfigur);
+        
         assertTrue(Regelwerk.darfFigurSetzen(board, spieler, spielfigur, 6));
     }
 
@@ -68,7 +70,7 @@ class RegelwerkTest {
     void darfFigurSetzen_mitSechs_undGegnerAufStart() {
         Spielfigur gegner = figur(Farbe.BLAU, false, false);
         StubSpielfeld board = new StubSpielfeld()
-                .withLaufweg(List.of(feldMitFigur(gegner)));
+                .withStartfeld(Farbe.ROT, feldMitFigur(gegner));
         Spieler spieler = spieler(Farbe.ROT, Collections.emptyList());
         Spielfigur spielfigur = figur(Farbe.ROT, true, false);
 
@@ -239,7 +241,15 @@ class RegelwerkTest {
                 .withIstZielbereich(true)
                 .withUeberschreitetZiel(true);
         assertFalse(Regelwerk.erreichtZiel(board2, p, 4));
+        
+        StubSpielfeld board3 = new StubSpielfeld()
+                .withBerechnetePosition(leeresFeld())
+                .withIstZielbereich(true)
+                .withUeberschreitetZiel(false);
+        assertTrue(Regelwerk.erreichtZiel(board3, p, 3));
     }
+    
+    
 
     // --- erreichtZiel ---------------------------------------------------------
 
@@ -272,15 +282,31 @@ class RegelwerkTest {
     @Test
     void istZugMoeglich_true_wennEinsetzenOderZiehenMoeglich() {
         // Startfeld leer => Einsetzen möglich
-        StubSpielfeld board = new StubSpielfeld()
-                .withLaufweg(List.of(leeresFeld()))
-                .withBerechnetePosition(leeresFeld())
-                .withIstZielbereich(false);
+    	StubSpielfeld board = new StubSpielfeld()
+    		    .withStartfeld(Farbe.ROT, leeresFeld()) 
+    		    .withBerechnetePosition(leeresFeld())
+    		    .withIstZielbereich(false);
+
 
         Spielfigur f1 = figur(Farbe.ROT, true, false); // im Haus (für Einsetzen mit 6)
         Spielfigur f2 = figur(Farbe.ROT, false, false); // draußen (Ziehen möglich)
         Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1, f2));
+        
+        assertTrue(Regelwerk.istZugMoeglich(board, spieler, 6));
+    }
+    
+    @Test
+    void istZugMoeglich_true_darfZiehen() {
+        // Startfeld leer => Einsetzen möglich
+    	StubSpielfeld board = new StubSpielfeld()
+    		    .withStartfeld(Farbe.ROT, leeresFeld()) 
+    		    .withBerechnetePosition(leeresFeld())
+    		    .withIstZielbereich(false);
 
+
+        Spielfigur f1 = figur(Farbe.ROT, false, false); // draußen (Ziehen möglich)
+        Spieler spieler = spieler(Farbe.ROT, Arrays.asList(f1));
+        
         assertTrue(Regelwerk.istZugMoeglich(board, spieler, 6));
     }
 

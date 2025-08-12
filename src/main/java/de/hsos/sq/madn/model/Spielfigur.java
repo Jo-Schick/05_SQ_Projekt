@@ -35,7 +35,7 @@ public class Spielfigur {
         this.besitzer = besitzer;
         this.farbe = farbe;
     }
-
+    
     public Feld getAktuellesFeld() {
         return aktuellesFeld;
     }

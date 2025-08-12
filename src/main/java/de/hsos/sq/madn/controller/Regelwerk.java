@@ -77,9 +77,8 @@ public final class Regelwerk {
 
     public static boolean erreichtZiel(Spielfeld spielfeld, Spielfigur figur, int wurf) {
         Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
-        return neuePosition != null &&
-                spielfeld.istZielbereich(figur, neuePosition) &&
-                !spielfeld.ueberschreitetZiel(figur, wurf);
+        return spielfeld.istZielbereich(figur, neuePosition) &&
+               !spielfeld.ueberschreitetZiel(figur, wurf);
     }
 
     public static boolean feldFrei(Feld feld, Spieler spieler) {
