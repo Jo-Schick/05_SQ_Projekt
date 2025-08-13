@@ -4,18 +4,15 @@
 
     <modelVersion>4.0.0</modelVersion>
     <groupId>de.hsos.sq</groupId>
-    <artifactId>abgabe</artifactId>
+    <artifactId>madn</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>MenschAegereDichNicht</name>
-    <description>Mensch aegere dich nicht Spiel mit intensiven Tests</description>
+    <description>Abgabe von joschick und henwenau</description>
 
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- halte die JUnit 5 / Platform Versionen konsistent -->
         <junit.jupiter.version>5.10.2</junit.jupiter.version>
         <junit.platform.version>1.10.2</junit.platform.version>
         <cucumber.version>7.16.1</cucumber.version>
@@ -23,7 +20,6 @@
     </properties>
 
     <dependencies>
-        <!-- JUnit Jupiter (API + Engine via BOM) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -31,7 +27,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JUnit Platform Suite (für @Suite / @SelectClasspathResource etc.) -->
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-suite</artifactId>
@@ -39,7 +34,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Cucumber auf JUnit Platform -->
         <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-junit-platform-engine</artifactId>
@@ -53,7 +47,6 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Mockito + Jupiter-Extension -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
@@ -61,30 +54,4 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
-
-    <build>
-        <plugins>
-            <!-- Compiler -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.11.0</version>
-                <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
-                </configuration>
-            </plugin>
-
-            <!-- Surefire (JUnit Platform Support) -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.1.2</version>
-                <configuration>
-                    <!-- optional, aber nett für Cucumber-Output -->
-                    <trimStackTrace>false</trimStackTrace>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>
