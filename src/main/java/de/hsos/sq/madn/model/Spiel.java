@@ -1,17 +1,8 @@
 /**
- * Repräsentiert eine laufende Partie „Mensch ärgere dich nicht“.
+ * Repräsentiert eine laufende Partie
  * <p>
- * Verantwortlichkeiten:
- * - hält Spielfeld und feste Spielerliste
- * - verwaltet, wer aktuell am Zug ist
- * - initialisiert beim Start alle Figuren der Spieler in deren Hausfeldern
- * <p>
- * Design-Notizen:
- * - Die Spielerliste wird defensiv kopiert und nur unveränderlich nach außen gegeben.
- * - Der Startzustand wird einmalig im Konstruktor über {@link #initialisiereFigurenInsHaus()} hergestellt.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.model;

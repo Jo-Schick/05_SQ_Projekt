@@ -1,20 +1,8 @@
 /**
- * Spielfeld des „Mensch ärgere dich nicht“-Spiels.
+ * Spielfeld
  * <p>
- * Verantwortlichkeiten:
- * - Hält die 11×11-Feldmatrix, den zyklischen Laufweg (40 Felder),
- * sowie je Farbe die Haus- und Zielspur.
- * - Liefert Startfelder je Farbe und berechnet Zielfelder/Bewegungen.
- * - Bietet eine einfache Konsolenvisualisierung.
- * <p>
- * Design-Notizen:
- * - Das Brett ist statisch kodiert: Koordinaten für Laufweg, Haus- und Zielspuren
- * sind fix hinterlegt (Board bleibt für alle Spiele identisch).
- * - Startfelder je Farbe verweisen auf Elemente des Laufwegs (Index: ROT=0, BLAU=10,
- * GELB=20, GRUEN=30).
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Hendrik Wenau
+ * Mitwirkend: Jonas Schick
  */
 
 package de.hsos.sq.madn.model;

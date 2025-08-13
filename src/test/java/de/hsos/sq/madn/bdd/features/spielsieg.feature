@@ -1,3 +1,8 @@
+# RegelwerkTests
+#
+# Autor: Jonas Schick
+# Mitwirkend: Hendrik Wenau
+
 # language: de
 Funktionalität: Spielsieg
 

@@ -1,9 +1,8 @@
 /**
  * Schnittstelle für Benutzereingabe- und Ausgabefunktionen
- * Implementierungen können z. B. Konsolen-, GUI- oder Netzwerk-I/O sein.
- *
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * <p>
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.controller.io;

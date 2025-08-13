@@ -1,12 +1,8 @@
 /**
  * Repräsentiert ein Hausfeld (Startbereich) einer bestimmten Spielfarbe
- * im "Mensch ärgere dich nicht"-Spielfeld.
  * <p>
- * Ein Hausfeld ist der Bereich, in dem Figuren zu Beginn stehen und
- * wohin geschlagene Figuren zurückkehren.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.model.feld;

@@ -1,6 +1,11 @@
+# RegelwerkTests
+#
+# Autor: Jonas Schick
+# Mitwirkend: Hendrik Wenau
+
 # language: de
 Funktionalität: Figur bewegen
-  
+
   Szenario: Figur bewegen
     Angenommen ein neues Spiel mit Spielern
       | Name  | Farbe |

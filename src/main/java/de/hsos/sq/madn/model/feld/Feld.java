@@ -1,14 +1,8 @@
 /**
  * Abstrakte Basisklasse für alle Feldtypen auf dem Spielbrett.
- *
- * Ein Feld hat:
- * - eine feste Position (z. B. Koordinaten oder Laufweg-Index)
- * - optional eine Spielfigur, die darauf steht (oder null, wenn das Feld frei ist)
- *
- * Unterklassen spezifizieren die konkrete Art des Feldes (Startfeld, Zielfeld, Standardfeld etc.).
- *
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * <p>
+ * Autor: Hendrik Wenau
+ * Mitwirkend: Jonas Schick
  */
 
 package de.hsos.sq.madn.model.feld;

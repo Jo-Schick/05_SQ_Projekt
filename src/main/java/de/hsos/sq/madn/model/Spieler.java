@@ -1,17 +1,8 @@
 /**
- * Repräsentiert einen Spieler im „Mensch ärgere dich nicht“-Spiel.
+ * Spieler
  * <p>
- * Verantwortlichkeiten:
- * - Hält Name und feste Farbe des Spielers
- * - Enthält genau vier Spielfiguren, die dem Spieler gehören
- * - Stellt eine unveränderliche Sicht auf die Figurenliste bereit
- * <p>
- * Design-Notizen:
- * - Figuren werden im Konstruktor erzeugt und eindeutig mit Spieler und Farbe verknüpft.
- * - Die Figurenliste ist intern veränderbar, nach außen jedoch unveränderlich.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.model;

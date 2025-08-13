@@ -1,23 +1,8 @@
 /**
  * Regelwerk
- *
- * Diese Klasse ist als Utility-Klasse konzipiert (final + privater Konstruktor)
- * und stellt zentrale statische Methoden bereit, um Züge zu validieren.
- *
- * Enthaltene Logik:
- * - Prüfen, ob eine Figur gesetzt oder gezogen werden darf.
- * - Prüfen, ob ein Schlag erlaubt ist.
- * - Prüfen, ob ein Feld frei oder durch eigene Figuren blockiert ist.
- * - Prüfen, ob das Ziel erreicht oder das Spiel gewonnen wurde.
- * - Ermitteln, ob überhaupt ein gültiger Zug möglich ist.
- *
- * Design:
- * - Zustandslos und statisch, sodass keine Instanziierung nötig ist.
- * - Entkoppelt von der konkreten Spiellogik, indem es nur über Schnittstellen
- *   (`Spielfeld`, `Spieler`, `Spielfigur`, `Feld`) arbeitet.
- *
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * <p>
+ * Autor: Hendrik Wenau
+ * Mitwirkend: Jonas Schick
  */
 
 package de.hsos.sq.madn.controller;
@@ -78,7 +63,7 @@ public final class Regelwerk {
     public static boolean erreichtZiel(Spielfeld spielfeld, Spielfigur figur, int wurf) {
         Feld neuePosition = spielfeld.berechneNeuePosition(figur, wurf);
         return spielfeld.istZielbereich(figur, neuePosition) &&
-               !spielfeld.ueberschreitetZiel(figur, wurf);
+                !spielfeld.ueberschreitetZiel(figur, wurf);
     }
 
     public static boolean feldFrei(Feld feld, Spieler spieler) {

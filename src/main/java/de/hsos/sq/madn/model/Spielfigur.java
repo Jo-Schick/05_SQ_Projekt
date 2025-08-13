@@ -1,19 +1,8 @@
 /**
- * Repräsentiert eine einzelne Spielfigur im Spiel „Mensch ärgere dich nicht“.
- *
- * Verantwortlichkeiten:
- * - Hält Farbe, eindeutige Nummer (0–3), Besitzer (Spieler),
- *   aktuelles Feld sowie die bislang gezählten Lauf-Schritte.
- * - Bietet Zustandsabfragen, ob die Figur aktuell im Haus- oder Zielbereich steht.
- *
- * Design-Hinweise:
- * - Die Klasse ist weitgehend immutable (Farbe/Nummer/Besitzer final),
- *   Positionswechsel und Schrittzähler sind mutierbar.
- * - Das Freiräumen/Setzen des Feldes geschieht bewusst im Controller,
- *   nicht innerhalb von setAktuellesFeld().
- *
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Spielfigur
+ * <p>
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.model;
@@ -35,7 +24,7 @@ public class Spielfigur {
         this.besitzer = besitzer;
         this.farbe = farbe;
     }
-    
+
     public Feld getAktuellesFeld() {
         return aktuellesFeld;
     }

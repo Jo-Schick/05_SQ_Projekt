@@ -1,12 +1,8 @@
 /**
  * Repräsentiert ein Zielfeld für eine bestimmte Spielfarbe
- * im "Mensch ärgere dich nicht"-Spiel.
  * <p>
- * Zielfelder liegen im Zielbereich einer Farbe und dürfen
- * nur von Figuren dieser Farbe betreten werden.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.model.feld;

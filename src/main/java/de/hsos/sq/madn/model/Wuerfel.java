@@ -1,15 +1,8 @@
 /**
- * Repräsentiert einen Standard-Würfel mit 6 Seiten (1–6).
+ * Würfel mit 6 Seiten (1–6).
  * <p>
- * Verantwortlichkeiten:
- * - Generiert zufällige Würfelergebnisse.
- * <p>
- * Design-Hinweise:
- * - Nutzt java.util.Random für die Zufallszahlenerzeugung.
- * - Der Bereich ist fest auf 6 Würfelseiten eingestellt.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+ * Autor: Hendrik Wenau
+ * Mitwirkend: Jonas Schick
  */
 
 package de.hsos.sq.madn.model;

@@ -1,10 +1,8 @@
 /**
  * Anwendungseinstieg
- * Startet das Spielbrett, legt vier Standard-Spieler an und lässt
- * den Spielcontroller rundenweise laufen, bis ein Sieger feststeht.
- * <p>
- * Autor: Jonas Schick, Hendrik Wenau
- * Datum: 2025-08-11
+
+ * Verantwortlich: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
  */
 
 package de.hsos.sq.madn.app;

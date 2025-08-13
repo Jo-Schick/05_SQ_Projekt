@@ -1,3 +1,10 @@
+/**
+ * RegelwerkTests
+ * <p>
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
+ */
+
 package de.hsos.sq.madn.bdd.steps;
 
 import de.hsos.sq.madn.controller.ZugController;
@@ -7,7 +14,6 @@ import de.hsos.sq.madn.model.Spielfeld;
 import de.hsos.sq.madn.model.Spielfigur;
 import de.hsos.sq.madn.model.feld.Feld;
 import de.hsos.sq.madn.util.Farbe;
-import io.cucumber.java.PendingException;
 import io.cucumber.java.de.Angenommen;
 import io.cucumber.java.de.Dann;
 import io.cucumber.java.de.Und;

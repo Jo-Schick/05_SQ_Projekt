@@ -1,3 +1,12 @@
+/**
+ * SetupTests
+ * <p>
+ * Autor: Hendrik Wenau
+ * Mitwirkend: Jonas Schick
+ */
+
+package de.hsos.sq.madn;
+
 import de.hsos.sq.madn.model.Spiel;
 import de.hsos.sq.madn.model.Spieler;
 import de.hsos.sq.madn.model.Spielfeld;
@@ -8,7 +17,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
-
 
 public class SetupTests {
 

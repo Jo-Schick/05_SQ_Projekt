@@ -1,3 +1,10 @@
+/**
+ * RegelwerkTests
+ * <p>
+ * Autor: Jonas Schick
+ * Mitwirkend: Hendrik Wenau
+ */
+
 package de.hsos.sq.madn.bdd;
 
 import org.junit.platform.suite.api.ConfigurationParameter;
