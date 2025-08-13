@@ -34,8 +34,9 @@ public class SpielController {
      */
     public boolean playOneTurn() {
         Spieler aktuellerSpieler = spiel.getAktuellerSpieler();
-        io.show("\n---------------------------------------------------");
-        io.show("Spieler: " + aktuellerSpieler.getFarbe() + " ist am Zug.");
+
+        io.darstellen("\n---------------------------------------------------");
+        io.darstellen("Spieler: " + aktuellerSpieler.getFarbe() + " ist am Zug.");
 
         int versuche = aktuellerSpieler.getFiguren().stream().allMatch(Spielfigur::istImHaus) ? 3 : 1;
         int wurf = 0;
@@ -43,7 +44,9 @@ public class SpielController {
 
         for (int i = 0; i < versuche; i++) {
             wurf = wuerfel.wuerfeln();
-            io.show("Wurf " + (i + 1) + ": " + wurf);
+
+            io.darstellen("Wurf " + (i + 1) + ": " + wurf);
+
             if (Regelwerk.istZugMoeglich(spielfeld, aktuellerSpieler, wurf)) {
                 zugMoeglich = true;
                 break;
@@ -51,7 +54,7 @@ public class SpielController {
         }
 
         if (!zugMoeglich) {
-            io.show("Kein gültiger Zug möglich.");
+            io.darstellen("Kein gültiger Zug möglich.");
             spiel.naechsterSpieler();
             return false;
         }
@@ -59,22 +62,26 @@ public class SpielController {
         // Auswahl & Ausführung eines Zugs
         while (true) {
             List<Spielfigur> figuren = aktuellerSpieler.getFiguren();
+
             spielfeld.zeigeSpielfeldAn();
+
             for (int i = 0; i < figuren.size(); i++) {
                 Spielfigur f = figuren.get(i);
-                io.show(i + ": Figur [" + positionAlsString(f) + "]");
+                io.darstellen(i + ": Figur [" + positionAlsString(f) + "]");
             }
-            io.show("");
-            int index = io.chooseFigureIndex(figuren);
+
+            io.darstellen("");
+
+            int index = io.waehleFigurIndex(figuren);
             Spielfigur ausgewaehlteFigur = figuren.get(index);
 
             boolean ok;
             if (ausgewaehlteFigur.istImHaus() || ausgewaehlteFigur.istImZiel()) {
                 ok = zugController.setzeFigurAusHaus(aktuellerSpieler, ausgewaehlteFigur, wurf);
-                io.show(ok ? "Figur aus dem Haus gesetzt." : "Das war nicht erlaubt.");
+                io.darstellen(ok ? "Figur aus dem Haus gesetzt." : "Das war nicht erlaubt.");
             } else {
                 ok = zugController.zieheFigur(aktuellerSpieler, ausgewaehlteFigur, wurf);
-                io.show(ok ? "Figur bewegt: " + positionAlsString(ausgewaehlteFigur) : "Zug war nicht möglich.");
+                io.darstellen(ok ? "Figur bewegt: " + positionAlsString(ausgewaehlteFigur) : "Zug war nicht möglich.");
             }
 
             if (!ok) {
@@ -84,16 +91,18 @@ public class SpielController {
 
             // Gewinn?
             if (zugController.hatSpielerGewonnen(aktuellerSpieler)) {
-                io.show("Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN!");
+                io.darstellen("Spieler " + aktuellerSpieler.getFarbe() + " hat GEWONNEN!");
                 return true; // Spiel endet
             }
 
             // Bonuswurf?
             if (wurf == 6) {
                 wurf = wuerfel.wuerfeln();
-                io.show("Bonuswurf nach 6: " + wurf);
+
+                io.darstellen("Bonuswurf nach 6: " + wurf);
+
                 if (!Regelwerk.istZugMoeglich(spielfeld, aktuellerSpieler, wurf)) {
-                    io.show("Kein gültiger Zug mit Bonuswurf möglich.");
+                    io.darstellen("Kein gültiger Zug mit Bonuswurf möglich.");
                     spiel.naechsterSpieler();
                     return false;
                 }

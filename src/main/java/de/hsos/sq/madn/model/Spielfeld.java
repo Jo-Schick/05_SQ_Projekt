@@ -60,9 +60,9 @@ public class Spielfeld {
                 {0, 6}, {0, 5}
         };
 
-        for (int i = 0; i < laufwegKoordinaten.length; i++) {
-            int x = laufwegKoordinaten[i][0];
-            int y = laufwegKoordinaten[i][1];
+        for (int[] ints : laufwegKoordinaten) {
+            int x = ints[0];
+            int y = ints[1];
             Feld f = new StandardFeld(new int[]{x, y});
             laufweg.add(f);
             felder[x][y] = f;
@@ -113,8 +113,7 @@ public class Spielfeld {
                 break;
         }
 
-        for (int i = 0; i < koordinaten.length; i++) {
-            int[] pos = koordinaten[i];
+        for (int[] pos : koordinaten) {
             HausFeld feld = new HausFeld(pos, farbe);
             felder[pos[0]][pos[1]] = feld;
             felderListe.add(feld);
@@ -176,9 +175,12 @@ public class Spielfeld {
 
     public Feld berechneNeuePosition(Spielfigur figur, int wurf) {
         Feld aktuellesFeld = figur.getAktuellesFeld();
+
         int bewegteFelder = figur.getBewegteFelder();
         int neueBewegteFelder = bewegteFelder + wurf;
+
         Farbe farbe = figur.getFarbe();
+
         List<Feld> zielFelderSpieler = zielFelder.get(farbe);
 
         // Fall 1: Figur ist im Ziel → kann weiter in den Zielbereich laufen
@@ -208,8 +210,7 @@ public class Spielfeld {
 
         // Fall 3: Bewegung auf dem Laufweg
         int neueIndex = (getFigurPosition(aktuellesFeld) + wurf) % laufweg.size();
-        Feld neuesFeld = laufweg.get(neueIndex);
-        return neuesFeld;
+        return laufweg.get(neueIndex);
     }
 
     public boolean istZielbereich(Spielfigur figur, Feld feld) {
@@ -226,18 +227,22 @@ public class Spielfeld {
         for (int y = 0; y < 11; y++) {
             for (int x = 0; x < 11; x++) {
                 Feld feld = felder[x][y];
+
                 if (feld == null) {
                     System.out.print("    ");
                 } else if (feld.getFigur() != null) {
                     Spielfigur figur = feld.getFigur();
                     String farbCode = figur.getFarbe().getAnsiCode();
+
                     System.out.print(farbCode + "[" + figur.getNummer() + "] " + ANSI_RESET);
                 } else {
                     if (feld instanceof ZielFeld) {
                         String farbcode = ((ZielFeld) feld).getFarbe().getAnsiCode();
+
                         System.out.printf("%-4s", farbcode + " ZF " + ANSI_RESET);
                     } else if (feld instanceof HausFeld) {
                         String farbcode = ((HausFeld) feld).getFarbe().getAnsiCode();
+
                         System.out.printf("%-4s", farbcode + " HF " + ANSI_RESET);
                     }
                     System.out.print(feld);

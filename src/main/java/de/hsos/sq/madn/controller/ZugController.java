@@ -54,6 +54,7 @@ public class ZugController {
         // Gegner schlagen (außer im Zielbereich)
         if (!(zielFeld instanceof ZielFeld)) {
             Spielfigur gegner = zielFeld.getFigur();
+
             if (gegner != null && !gegner.getFarbe().equals(figur.getFarbe())) {
                 setzeFigurInsHaus(gegner);
             }
@@ -75,10 +76,14 @@ public class ZugController {
     private void setzeFigurInsHaus(Spielfigur figur) {
         if (figur == null || figur.getFarbe() == null) return;
 
-        Spieler besitzer = spiel.getSpieler().stream()
-                .filter(s -> s.getFarbe().equals(figur.getFarbe()))
-                .findFirst()
-                .orElse(null);
+        Spieler besitzer = null;
+        for (Spieler s : spiel.getSpieler()) {
+            if (s.getFarbe().equals(figur.getFarbe())) {
+                besitzer = s;
+                break;
+            }
+        }
+
 
         if (besitzer == null) return;
 

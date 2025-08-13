@@ -16,18 +16,20 @@ public class ConsoleIo implements UserIo {
     private final Scanner scanner = new Scanner(System.in);
 
     @Override
-    public void show(String message) {
+    public void darstellen(String message) {
         System.out.println(message);
     }
 
     @Override
-    public int chooseFigureIndex(List<Spielfigur> figuren) {
+    public int waehleFigurIndex(List<Spielfigur> figuren) {
         while (true) {
             System.out.print("Welche Figur soll gezogen werden? Nummer: ");
             if (scanner.hasNextInt()) {
                 int i = scanner.nextInt();
                 scanner.nextLine();
-                if (i >= 0 && i < figuren.size()) return i;
+                if (i >= 0 && i < figuren.size()) {
+                    return i;
+                }
             } else {
                 scanner.nextLine();
             }
