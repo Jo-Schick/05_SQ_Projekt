@@ -96,16 +96,16 @@ public class Spielfeld {
         int[][] koordinaten;
 
         switch (farbe) {
-            case Farbe.ROT: // Oben Links
+            case ROT: // Oben Links
                 koordinaten = new int[][]{{0, 0}, {0, 1}, {1, 0}, {1, 1}};
                 break;
-            case Farbe.GRUEN: // Unten Links
+            case GRUEN: // Unten Links
                 koordinaten = new int[][]{{0, 9}, {0, 10}, {1, 9}, {1, 10}};
                 break;
-            case Farbe.BLAU: // Oben Rechts
+            case BLAU: // Oben Rechts
                 koordinaten = new int[][]{{9, 0}, {9, 1}, {10, 0}, {10, 1}};
                 break;
-            case Farbe.GELB: // Unten Rechts
+            case GELB: // Unten Rechts
                 koordinaten = new int[][]{{9, 9}, {9, 10}, {10, 9}, {10, 10}};
                 break;
             default:
@@ -127,16 +127,16 @@ public class Spielfeld {
         int[][] zielKoordinaten;
 
         switch (farbe) {
-            case Farbe.ROT: // Links
+            case ROT: // Links
                 zielKoordinaten = new int[][]{{1, 5}, {2, 5}, {3, 5}, {4, 5}};
                 break;
-            case Farbe.BLAU: // Oben
+            case BLAU: // Oben
                 zielKoordinaten = new int[][]{{5, 1}, {5, 2}, {5, 3}, {5, 4}};
                 break;
-            case Farbe.GELB: // Rechts
+            case GELB: // Rechts
                 zielKoordinaten = new int[][]{{9, 5}, {8, 5}, {7, 5}, {6, 5}};
                 break;
-            case Farbe.GRUEN: // Unten
+            case GRUEN: // Unten
                 zielKoordinaten = new int[][]{{5, 9}, {5, 8}, {5, 7}, {5, 6}};
                 break;
             default:
