@@ -1,6 +1,34 @@
-# Maven
-/target/
-!.mvn/wrapper/maven-wrapper.jar
+# --- Betriebssystem ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- IDEs / Editoren ---
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# --- Java ---
+*.class
+out/
+bin/
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+# Eclipse
+.classpath
+.project
+.settings/
+# BlueJ
+*.ctxt
+
+# --- Maven ---
+target/
+
+# --- Projektspezifisch (aus bisheriger .gitignore übernommen) ---
 .mvn/timing.properties
 pom.xml.tag
 pom.xml.releaseBackup
@@ -10,29 +38,11 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/
-
-# IntelliJ IDEA
-.idea/
 *.iws
-*.iml
 *.ipr
-out/
 gen/
 *.log
-
-# OS-spezifisch
-.DS_Store
-Thumbs.db
-
-# Logs
 logs/
-*.log
-
-# Sicherungen / temporäre Dateien
-*.swp
 *.swo
 *.bak
 *.tmp
-
-# Sonstiges
-# Wenn du z. B. Lombok oder andere Tools nutzt, kannst du hier weitere Regeln ergänzen
